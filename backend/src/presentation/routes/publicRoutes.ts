@@ -49,7 +49,7 @@ const anonymousDonationSchema = z.object({
         description: z.string().min(2, 'Descrição do item é obrigatória'),
         category: z.string().min(2, 'Categoria é obrigatória'),
         quantity: z.number().positive('Quantidade deve ser maior que zero'),
-        unit: z.string().optional().default('unidades'),
+        unit: z.string().trim().optional(),
       })
     )
     .min(1, 'A doação deve conter pelo menos 1 item'),
@@ -72,6 +72,7 @@ router.post(
       } = req.body;
 
       let validCampaignId: string | null = null;
+      let campaignDonationUnit: string | null = null;
       if (campaignId) {
         const camp = await prisma.campaign.findUnique({ where: { id: campaignId } });
         if (!camp) return res.status(404).json({ status: 'error', message: 'Campanha não encontrada.' });
@@ -80,6 +81,7 @@ router.post(
           return res.status(400).json({ status: 'error', message: 'Esta campanha não está ativa para receber doações.' });
         }
         validCampaignId = campaignId;
+        campaignDonationUnit = camp.donationUnit;
       }
 
       // O formulário público não autentica alunos. As doações avulsas pertencem a um cadastro técnico sem login.
@@ -108,7 +110,7 @@ router.post(
               description: item.description,
               category: item.category,
               quantity: item.quantity,
-              unit: item.unit || 'unidades',
+              unit: item.unit || campaignDonationUnit || 'unidades',
             })),
           },
         },

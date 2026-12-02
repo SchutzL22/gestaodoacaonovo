@@ -7,7 +7,7 @@ exports.donationItemSchema = zod_1.z.object({
     description: zod_1.z.string().min(2, 'Descrição do item é obrigatória'),
     category: zod_1.z.string().min(2, 'Categoria é obrigatória (ex: ALIMENTOS, ROUPAS, HIGIENE, LIVROS)'),
     quantity: zod_1.z.number().positive('A quantidade deve ser maior que zero'),
-    unit: zod_1.z.string().optional().default('unidades'),
+    unit: zod_1.z.string().trim().optional(),
 });
 exports.createDonationSchema = zod_1.z.object({
     items: zod_1.z.array(exports.donationItemSchema).min(1, 'A doação deve conter pelo menos 1 item'),
@@ -27,7 +27,7 @@ exports.createDonationSchema = zod_1.z.object({
 exports.validateDonationSchema = zod_1.z
     .object({
     status: zod_1.z.enum([index_js_1.DonationStatus.APPROVED, index_js_1.DonationStatus.REJECTED]),
-    hoursEarned: zod_1.z.number().min(0, 'Horas atribuídas não podem ser negativas').default(0),
+    hoursEarned: zod_1.z.number().min(0, 'Horas atribuídas não podem ser negativas').optional(),
     rejectionReason: zod_1.z.string().optional().nullable(),
     observation: zod_1.z.string().optional().nullable(),
 })

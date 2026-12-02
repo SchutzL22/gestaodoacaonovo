@@ -41,6 +41,7 @@ export default function RegistrarDoacaoPage() {
       return;
     }
     const formulario = e.currentTarget;
+    const campanhaSelecionada = campanhas.find(c => String(c.id) === String(form.campanhaId));
     setLoading(true);
     try {
       const fd = new FormData();
@@ -49,6 +50,7 @@ export default function RegistrarDoacaoPage() {
       fd.append('tipoItem', form.tipoItem.trim());
       fd.append('categoria', form.categoria);
       fd.append('quantidade', form.quantidade);
+      fd.append('unit', campanhaSelecionada?.donationUnit || campanhaSelecionada?.unidadeDoacao || 'unidades');
       fd.append('localEntrega', form.localEntrega);
       if (form.foto) fd.append('foto', form.foto);
 
@@ -102,8 +104,10 @@ export default function RegistrarDoacaoPage() {
               </select>
             </div>
             <div className="form-group">
-              <label htmlFor="quantidade">Quantidade *</label>
-              <input id="quantidade" name="quantidade" type="number" min="1"
+              <label htmlFor="quantidade">
+                Quantidade ({campanhas.find(c => String(c.id) === String(form.campanhaId))?.donationUnit || 'unidades'}) *
+              </label>
+              <input id="quantidade" name="quantidade" type="number" min="1" step="any"
                 value={form.quantidade} onChange={handleChange} required />
             </div>
             <div className="form-group">

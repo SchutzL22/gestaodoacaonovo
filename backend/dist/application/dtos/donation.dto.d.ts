@@ -3,12 +3,12 @@ export declare const donationItemSchema: z.ZodObject<{
     description: z.ZodString;
     category: z.ZodString;
     quantity: z.ZodNumber;
-    unit: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+    unit: z.ZodOptional<z.ZodString>;
 }, "strip", z.ZodTypeAny, {
     description: string;
     category: string;
     quantity: number;
-    unit: string;
+    unit?: string | undefined;
 }, {
     description: string;
     category: string;
@@ -20,12 +20,12 @@ export declare const createDonationSchema: z.ZodObject<{
         description: z.ZodString;
         category: z.ZodString;
         quantity: z.ZodNumber;
-        unit: z.ZodDefault<z.ZodOptional<z.ZodString>>;
+        unit: z.ZodOptional<z.ZodString>;
     }, "strip", z.ZodTypeAny, {
         description: string;
         category: string;
         quantity: number;
-        unit: string;
+        unit?: string | undefined;
     }, {
         description: string;
         category: string;
@@ -43,7 +43,7 @@ export declare const createDonationSchema: z.ZodObject<{
         description: string;
         category: string;
         quantity: number;
-        unit: string;
+        unit?: string | undefined;
     }[];
     donorName?: string | null | undefined;
     donorCpf?: string | null | undefined;
@@ -68,13 +68,13 @@ export declare const createDonationSchema: z.ZodObject<{
 export type CreateDonationInput = z.infer<typeof createDonationSchema>;
 export declare const validateDonationSchema: z.ZodEffects<z.ZodObject<{
     status: z.ZodEnum<["APPROVED", "REJECTED"]>;
-    hoursEarned: z.ZodDefault<z.ZodNumber>;
+    hoursEarned: z.ZodOptional<z.ZodNumber>;
     rejectionReason: z.ZodNullable<z.ZodOptional<z.ZodString>>;
     observation: z.ZodNullable<z.ZodOptional<z.ZodString>>;
 }, "strip", z.ZodTypeAny, {
     status: "APPROVED" | "REJECTED";
-    hoursEarned: number;
     observation?: string | null | undefined;
+    hoursEarned?: number | undefined;
     rejectionReason?: string | null | undefined;
 }, {
     status: "APPROVED" | "REJECTED";
@@ -83,8 +83,8 @@ export declare const validateDonationSchema: z.ZodEffects<z.ZodObject<{
     rejectionReason?: string | null | undefined;
 }>, {
     status: "APPROVED" | "REJECTED";
-    hoursEarned: number;
     observation?: string | null | undefined;
+    hoursEarned?: number | undefined;
     rejectionReason?: string | null | undefined;
 }, {
     status: "APPROVED" | "REJECTED";

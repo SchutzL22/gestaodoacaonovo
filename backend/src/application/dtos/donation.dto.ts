@@ -5,7 +5,7 @@ export const donationItemSchema = z.object({
   description: z.string().min(2, 'Descrição do item é obrigatória'),
   category: z.string().min(2, 'Categoria é obrigatória (ex: ALIMENTOS, ROUPAS, HIGIENE, LIVROS)'),
   quantity: z.number().positive('A quantidade deve ser maior que zero'),
-  unit: z.string().optional().default('unidades'),
+  unit: z.string().trim().optional(),
 });
 
 export const createDonationSchema = z.object({
@@ -29,7 +29,7 @@ export type CreateDonationInput = z.infer<typeof createDonationSchema>;
 export const validateDonationSchema = z
   .object({
     status: z.enum([DonationStatus.APPROVED, DonationStatus.REJECTED]),
-    hoursEarned: z.number().min(0, 'Horas atribuídas não podem ser negativas').default(0),
+    hoursEarned: z.number().min(0, 'Horas atribuídas não podem ser negativas').optional(),
     rejectionReason: z.string().optional().nullable(),
     observation: z.string().optional().nullable(),
   })

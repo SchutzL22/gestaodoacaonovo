@@ -146,6 +146,8 @@ model Campaign {
   startDate       DateTime       @default(now()) @map("start_date")
   endDate         DateTime?      @map("end_date")
   hoursLimit      Float?         @map("hours_limit")
+  donationUnit    String         @default("unidades") @map("donation_unit")
+  hoursPerUnit    Float          @default(1) @map("hours_per_unit")
   conversionRules String?        @map("conversion_rules")
   isUrgent        Boolean        @default(false) @map("is_urgent")
   createdAt       DateTime       @default(now()) @map("created_at")

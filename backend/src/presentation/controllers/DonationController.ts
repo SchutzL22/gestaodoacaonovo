@@ -47,7 +47,7 @@ export class DonationController {
     try {
       if (!req.user) throw AppError.unauthorized();
       const id = req.params.id as string;
-      const hoursEarned = z.coerce.number().finite().nonnegative().default(10).parse(req.body?.hoursEarned);
+      const hoursEarned = z.coerce.number().finite().nonnegative().optional().parse(req.body?.hoursEarned);
       const result = await this.validateDonationUseCase.execute(id, req.user.userId, {
         status: 'APPROVED' as any,
         hoursEarned,
@@ -107,7 +107,7 @@ export class DonationController {
           include: {
             items: true,
             user: {
-              select: { id: true, name: true, email: true, cpf: true, role: true, matricula: true, isActive: true },
+              select: { id: true, name: true, email: true, cpf: true, role: true, matricula: true, isActive: true, totalHoursEarned: true },
             },
             validatedBy: {
               select: { id: true, name: true, email: true },
@@ -116,7 +116,15 @@ export class DonationController {
               select: { id: true, name: true, email: true },
             },
             campaign: {
-              select: { id: true, title: true, status: true },
+              select: {
+                id: true,
+                title: true,
+                status: true,
+                donationUnit: true,
+                hoursPerUnit: true,
+                hoursLimit: true,
+                conversionRules: true,
+              },
             },
             certificate: {
               select: { id: true, authHash: true, validationUrl: true, issuedAt: true },
@@ -190,7 +198,7 @@ export class DonationController {
         include: {
           items: true,
           user: {
-            select: { id: true, name: true, email: true, cpf: true, role: true, matricula: true, isActive: true },
+            select: { id: true, name: true, email: true, cpf: true, role: true, matricula: true, isActive: true, totalHoursEarned: true },
           },
           validatedBy: {
             select: { id: true, name: true, email: true },
@@ -199,7 +207,15 @@ export class DonationController {
             select: { id: true, name: true, email: true },
           },
           campaign: {
-            select: { id: true, title: true, status: true },
+            select: {
+              id: true,
+              title: true,
+              status: true,
+              donationUnit: true,
+              hoursPerUnit: true,
+              hoursLimit: true,
+              conversionRules: true,
+            },
           },
           certificate: {
             select: { id: true, authHash: true, validationUrl: true, issuedAt: true },

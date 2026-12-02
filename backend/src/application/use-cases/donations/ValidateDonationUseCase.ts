@@ -3,6 +3,7 @@ import { prisma } from '../../../infrastructure/database/prisma.js';
 import { AppError } from '../../../domain/errors/AppError.js';
 import { DonationStatus, UserRole, DocType } from '../../../domain/enums/index.js';
 import { ValidateDonationInput } from '../../dtos/donation.dto.js';
+import { calculateDonationHours } from '../../../domain/donationHours.js';
 import { MailService } from '../../../infrastructure/mail/MailService.js';
 import { NotificationService } from '../../services/NotificationService.js';
 
@@ -19,6 +20,7 @@ export class ValidateDonationUseCase {
         include: {
           user: true,
           items: true,
+          campaign: true,
         },
       });
 
@@ -40,18 +42,20 @@ export class ValidateDonationUseCase {
         );
       }
 
-      // Apenas ALUNO acumula horas complementares; PROFESSOR, CIVIL, EMPRESARIO não acumulam
+      // Apenas ALUNO acumula horas complementares; PROFESSOR, CIVIL, EMPRESARIO não acumulam.
+      // O cálculo usa apenas a quantidade recebida × equivalência da campanha e o limite por doação.
+      // O histórico do aluno (totalHoursEarned) é apenas para consulta e não entra no cálculo.
       let computedHours = 0;
+      const totalQuantity = donation.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
       if (data.status === DonationStatus.APPROVED && isStudent) {
-        computedHours = data.hoursEarned || 0;
-
-        // Respeita limite semestral caso configurado
-        if (donation.user.semesterHoursLimit && donation.user.semesterHoursLimit > 0) {
-          const remainingHours = Math.max(0, donation.user.semesterHoursLimit - donation.user.totalHoursEarned);
-          if (computedHours > remainingHours) {
-            computedHours = remainingHours;
-          }
-        }
+        computedHours = calculateDonationHours({
+          quantity: totalQuantity,
+          role: donation.user.role,
+          hasCampaign: Boolean(donation.campaign),
+          hoursPerUnit: donation.campaign?.hoursPerUnit,
+          hoursLimit: donation.campaign?.hoursLimit,
+          manualHoursEarned: data.hoursEarned,
+        }).hoursEarned;
       }
 
       // 1. Atualiza status da doação e responsável pela validação
@@ -78,6 +82,15 @@ export class ValidateDonationUseCase {
             },
           },
           items: true,
+          campaign: {
+            select: {
+              id: true,
+              title: true,
+              donationUnit: true,
+              hoursPerUnit: true,
+              hoursLimit: true,
+            },
+          },
           validatedBy: {
             select: { id: true, name: true, email: true },
           },

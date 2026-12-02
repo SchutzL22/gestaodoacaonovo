@@ -182,6 +182,8 @@ function formatarDoacao(d) {
     data: d.createdAt ? new Date(d.createdAt).toLocaleDateString('pt-BR') : d.data,
     aluno: d.donorName || d.user?.name || d.aluno || 'Doador',
     matricula: d.user?.matricula || d.matricula || '',
+    userRole: d.user?.role || d.userRole || null,
+    userTotalHoursEarned: d.user?.totalHoursEarned ?? null,
     item: d.items?.[0]?.description || d.item || 'Doação Solidária',
     quantidade: d.items?.[0]?.quantity ?? d.quantidade ?? 1,
     horas: d.hoursEarned ?? d.horas ?? 0,
@@ -231,7 +233,6 @@ export const validarDoacao = (id, status, motivoReprovacao) => {
   const isApproved = status === 'APPROVED' || status === 'Aprovada' || status === 'APROVADA';
   return api.patch(`/donations/${id}/validate`, {
     status: isApproved ? 'APPROVED' : 'REJECTED',
-    hoursEarned: isApproved ? 10 : 0,
     rejectionReason: isApproved ? null : motivoReprovacao,
   }).then((r) => r.data.data);
 };

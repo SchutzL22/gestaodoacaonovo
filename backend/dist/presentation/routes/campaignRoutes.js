@@ -19,7 +19,9 @@ const createCampaignSchema = zod_1.z
     description: zod_1.z.string().min(5, 'Descrição deve ter no mínimo 5 caracteres'),
     startDate: campaignDate,
     endDate: campaignDate.nullable().optional(),
-    hoursLimit: zod_1.z.number().positive().optional().nullable(),
+    hoursLimit: zod_1.z.coerce.number().positive('O limite de horas por doação deve ser maior que zero').optional().nullable(),
+    donationUnit: zod_1.z.string().trim().min(1, 'Unidade da doação é obrigatória').default('unidades'),
+    hoursPerUnit: zod_1.z.coerce.number().min(0, 'Equivalência em horas não pode ser negativa').default(1),
     conversionRules: zod_1.z.string().optional().nullable(),
     isUrgent: zod_1.z.boolean().default(false),
     priorityItems: zod_1.z
@@ -43,7 +45,9 @@ const updateCampaignSchema = zod_1.z
     description: zod_1.z.string().min(5, 'Descrição deve ter no mínimo 5 caracteres').optional(),
     startDate: campaignDate.optional(),
     endDate: campaignDate.nullable().optional(),
-    hoursLimit: zod_1.z.number().positive().optional().nullable(),
+    hoursLimit: zod_1.z.coerce.number().positive('O limite de horas por doação deve ser maior que zero').optional().nullable(),
+    donationUnit: zod_1.z.string().trim().min(1, 'Unidade da doação é obrigatória').optional(),
+    hoursPerUnit: zod_1.z.coerce.number().min(0, 'Equivalência em horas não pode ser negativa').optional(),
     conversionRules: zod_1.z.string().optional().nullable(),
     isUrgent: zod_1.z.boolean().optional(),
     priorityItems: zod_1.z
@@ -144,9 +148,12 @@ router.post('/', authMiddleware_js_1.authMiddleware, (0, rbacMiddleware_js_1.req
         const parsedStartDate = new Date(startDate);
         const parsedEndDate = endDate ? new Date(endDate) : null;
         const autoStatus = (0, campaignStatus_js_1.computeCampaignStatus)(parsedStartDate, parsedEndDate);
+        const formattedRule = campaignData.conversionRules?.trim() ||
+            `1 ${campaignData.donationUnit} = ${campaignData.hoursPerUnit} h${campaignData.hoursLimit ? ` | Máx. ${campaignData.hoursLimit} h por doação` : ''}`;
         const campaign = await prisma_js_1.prisma.campaign.create({
             data: {
                 ...campaignData,
+                conversionRules: formattedRule,
                 status: autoStatus,
                 startDate: parsedStartDate,
                 endDate: parsedEndDate,
@@ -180,7 +187,17 @@ router.put('/:id', authMiddleware_js_1.authMiddleware, (0, rbacMiddleware_js_1.r
             updatePayload.startDate = startDate ? new Date(startDate) : null;
         if (endDate !== undefined)
             updatePayload.endDate = endDate ? new Date(endDate) : null;
-        const existing = await prisma_js_1.prisma.campaign.findUnique({ where: { id }, select: { startDate: true, endDate: true, status: true } });
+        const existing = await prisma_js_1.prisma.campaign.findUnique({
+            where: { id },
+            select: {
+                startDate: true,
+                endDate: true,
+                status: true,
+                donationUnit: true,
+                hoursPerUnit: true,
+                hoursLimit: true,
+            },
+        });
         if (!existing)
             throw AppError_js_1.AppError.notFound('Campanha não encontrada.');
         const newStart = updatePayload.startDate ?? existing?.startDate;
@@ -188,6 +205,12 @@ router.put('/:id', authMiddleware_js_1.authMiddleware, (0, rbacMiddleware_js_1.r
         if (!newStart || (newEnd && newEnd < newStart))
             throw AppError_js_1.AppError.badRequest('Período da campanha inválido.');
         updatePayload.status = (0, campaignStatus_js_1.computeCampaignStatus)(newStart, newEnd, existing.status);
+        if (data.conversionRules === undefined && (data.donationUnit !== undefined || data.hoursPerUnit !== undefined || data.hoursLimit !== undefined)) {
+            const effUnit = data.donationUnit ?? existing.donationUnit;
+            const effRate = data.hoursPerUnit ?? existing.hoursPerUnit;
+            const effLimit = data.hoursLimit !== undefined ? data.hoursLimit : existing.hoursLimit;
+            updatePayload.conversionRules = `1 ${effUnit} = ${effRate} h${effLimit ? ` | Máx. ${effLimit} h por doação` : ''}`;
+        }
         if (priorityItems !== undefined) {
             updatePayload.priorityItems = { deleteMany: {}, create: priorityItems };
         }

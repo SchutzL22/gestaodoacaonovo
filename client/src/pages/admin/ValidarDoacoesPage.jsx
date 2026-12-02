@@ -17,10 +17,79 @@ function StatusBadge({ status }) {
   return <span className={`badge ${cls}`}>{label}</span>;
 }
 
+function fmtNum(val) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return '0';
+  return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(2))).replace('.', ',');
+}
+
+function resumirCalculoHomologacao(doacao) {
+  const items = doacao.items || [];
+  const totalQtd = items.length
+    ? items.reduce((sum, it) => sum + Number(it.quantity || 0), 0)
+    : Number(doacao.quantidade || 0);
+  const camp = doacao.campaign || null;
+  const unidade = camp?.donationUnit || camp?.unidadeDoacao || items[0]?.unit || 'unidades';
+  const role = doacao.user?.role || doacao.userRole || 'CIVIL';
+  const isAluno = role === 'ALUNO';
+  const hasRule = Boolean(camp && camp.hoursPerUnit !== null && camp.hoursPerUnit !== undefined);
+  const equivalencia = hasRule ? Number(camp.hoursPerUnit) : 0;
+  const limite = camp?.hoursLimit !== null && camp?.hoursLimit !== undefined ? Number(camp.hoursLimit) : null;
+
+  if (!isAluno) {
+    return {
+      totalQtd,
+      unidade,
+      role,
+      isAluno: false,
+      hasRule,
+      equivalencia,
+      limite,
+      bruto: 0,
+      finalHoras: 0,
+      descricaoCalculo: `Doador com perfil ${role}: gera comprovante solidário sem horas complementares (0 h).`,
+    };
+  }
+
+  if (!hasRule) {
+    return {
+      totalQtd,
+      unidade,
+      role,
+      isAluno: true,
+      hasRule: false,
+      equivalencia: 0,
+      limite: null,
+      bruto: 0,
+      finalHoras: 0,
+      descricaoCalculo: 'Doação sem campanha vinculada. Horas no comprovante: 0 h.',
+    };
+  }
+
+  const bruto = Number((totalQtd * equivalencia).toFixed(2));
+  const finalHoras = limite !== null ? Number(Math.min(bruto, limite).toFixed(2)) : bruto;
+  const regraTexto = `${fmtNum(totalQtd)} ${unidade} recebidos × ${fmtNum(equivalencia)} h/${unidade} = ${fmtNum(bruto)} h.`;
+  const limiteTexto = limite !== null ? ` Limite por doação: ${fmtNum(limite)} h.` : ' Sem limite por doação.';
+
+  return {
+    totalQtd,
+    unidade,
+    role,
+    isAluno: true,
+    hasRule: true,
+    equivalencia,
+    limite,
+    bruto,
+    finalHoras,
+    descricaoCalculo: `${regraTexto}${limiteTexto} Horas no comprovante: ${fmtNum(finalHoras)} h.`,
+  };
+}
+
 export default function ValidarDoacoesPage() {
   const [doacoes, setDoacoes] = useState([]);
   const [loading, setLoading] = useState(true);
   const [editando, setEditando] = useState(null);
+  const [aprovando, setAprovando] = useState(null);
   const [editForm, setEditForm] = useState({ matricula: '', tipoItem: '', quantidade: '' });
 
   const [pagina, setPagina] = useState(1);
@@ -72,9 +141,15 @@ export default function ValidarDoacoesPage() {
     }
     setSalvando(true);
     try {
-      await validarDoacao(id, status, motivoReprovacao);
+      const res = await validarDoacao(id, status, motivoReprovacao);
+      const horasGravadas = res?.donation?.hoursEarned;
+      setAprovando(null);
       recarregar();
-      toast.success(`Doação ${status === 'APROVADA' ? 'aprovada' : 'reprovada'}!`);
+      toast.success(
+        status === 'APROVADA'
+          ? `Doação aprovada! ${horasGravadas !== undefined ? `(${fmtNum(horasGravadas)} h no comprovante)` : ''}`
+          : 'Doação reprovada!'
+      );
     } catch (err) {
       toast.error(err?.response?.data?.details?.[0]?.message || err?.response?.data?.message || err?.response?.data?.erro || 'Erro ao validar.');
     } finally { setSalvando(false); }
@@ -161,7 +236,7 @@ export default function ValidarDoacoesPage() {
                   <td>
                     <div style={{ display: 'flex', gap: '0.4rem', flexWrap: 'wrap' }}>
                       {d.status === 'Pendente' && <>
-                        <button disabled={salvando} className="btn-success" aria-label="Aprovar doação" onClick={() => handleValidar(d.id, 'APROVADA')}>
+                        <button disabled={salvando} className="btn-success" aria-label="Aprovar doação" onClick={() => setAprovando(d)}>
                           <FontAwesomeIcon icon={faCircleCheck} />
                         </button>
                         <button disabled={salvando} className="btn-danger" aria-label="Reprovar doação" onClick={() => handleValidar(d.id, 'REPROVADA')}>
@@ -232,6 +307,65 @@ export default function ValidarDoacoesPage() {
           </div>
         </div>
       )}
+
+      {/* Modal de confirmação de homologação com memória de cálculo */}
+      {aprovando && (() => {
+        const resumo = resumirCalculoHomologacao(aprovando);
+        return (
+          <div className="modal-overlay" onClick={() => !salvando && setAprovando(null)}>
+            <div className="modal-box" style={{ maxWidth: 520 }} onClick={e => e.stopPropagation()}>
+              <div className="modal-header">
+                <h3><FontAwesomeIcon icon={faCircleCheck} /> Confirmar Homologação</h3>
+                <button className="modal-close" disabled={salvando} onClick={() => setAprovando(null)}>
+                  <FontAwesomeIcon icon={faXmark} />
+                </button>
+              </div>
+
+              <div className="space-y-3 text-sm text-[#0F172A]">
+                <div className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-xl p-3 space-y-1">
+                  <div><strong>Doador:</strong> {aprovando.aluno || '—'} ({resumo.role})</div>
+                  {aprovando.matricula && <div><strong>Matrícula:</strong> #{aprovando.matricula}</div>}
+                  {resumo.isAluno && aprovando.userTotalHoursEarned !== null && aprovando.userTotalHoursEarned !== undefined && (
+                    <div className="text-xs text-[#475569]">
+                      Histórico acumulado do aluno (apenas consulta): <strong>{fmtNum(aprovando.userTotalHoursEarned)} h</strong>
+                    </div>
+                  )}
+                  <div><strong>Campanha:</strong> {aprovando.campaign?.title || 'Sem campanha vinculada'}</div>
+                </div>
+
+                <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-xl p-4 space-y-1.5">
+                  <div>
+                    <strong>Quantidade recebida:</strong> {fmtNum(resumo.totalQtd)} {resumo.unidade}
+                  </div>
+                  <div>
+                    <strong>Regra da campanha:</strong>{' '}
+                    {resumo.hasRule
+                      ? `1 ${resumo.unidade} = ${fmtNum(resumo.equivalencia)} h${resumo.limite !== null ? ` • Limite por doação: ${fmtNum(resumo.limite)} h` : ' • Sem limite por doação'}`
+                      : 'Sem regra de campanha vinculada'}
+                  </div>
+                  <div className="pt-1 border-t border-[#BFDBFE] font-semibold text-[#0B3B60]">
+                    {resumo.descricaoCalculo}
+                  </div>
+                </div>
+              </div>
+
+              <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '0.6rem', marginTop: '1.25rem' }}>
+                <button type="button" className="btn-secondary" disabled={salvando} onClick={() => setAprovando(null)}>
+                  Cancelar
+                </button>
+                <button
+                  type="button"
+                  className="btn-success"
+                  disabled={salvando}
+                  onClick={() => handleValidar(aprovando.id, 'APROVADA')}
+                >
+                  <FontAwesomeIcon icon={faCircleCheck} /> {salvando ? 'Homologando...' : 'Confirmar Homologação'}
+                </button>
+              </div>
+            </div>
+          </div>
+        );
+      })()}
     </div>
   );
 }

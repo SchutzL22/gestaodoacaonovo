@@ -35,7 +35,11 @@ function mapCampaign(c: Campaign & { priorityItems: PriorityItem[] }) {
     ...c, titulo: c.title, descricao: c.description, status, statusEnum,
     dataInicio: c.startDate.toISOString().slice(0, 10),
     dataLimite: c.endDate?.toISOString().slice(0, 10) || null,
-    limiteHoras: c.hoursLimit, regrasConversao: c.conversionRules, urgente: c.isUrgent,
+    limiteHoras: c.hoursLimit,
+    unidadeDoacao: c.donationUnit,
+    horasPorUnidade: c.hoursPerUnit,
+    regrasConversao: c.conversionRules,
+    urgente: c.isUrgent,
     itensPrioritarios: c.priorityItems.map(p => ({ ...p, ...mapPriorityItem(p) })),
   };
 }
@@ -59,7 +63,7 @@ router.get('/campanhas/:id', async (req, res, next) => {
 });
 
 router.post('/campanhas', ...admin, async (req: Request, res: Response, next) => {
-  const { titulo, title, descricao, description, dataInicio, startDate, dataLimite, endDate, status, limiteHoras, hoursLimit, regrasConversao, itensPrioritarios } = req.body;
+  const { titulo, title, descricao, description, dataInicio, startDate, dataLimite, endDate, status, limiteHoras, hoursLimit, unidadeDoacao, donationUnit, horasPorUnidade, hoursPerUnit, regrasConversao, itensPrioritarios } = req.body;
   const finalTitle = title || titulo;
   if (!finalTitle) return res.status(400).json({ erro: 'Título é obrigatório.' });
 
@@ -83,6 +87,8 @@ router.post('/campanhas', ...admin, async (req: Request, res: Response, next) =>
         endDate: parsedEndDate,
         status: autoStatus,
         hoursLimit: limiteHoras || hoursLimit ? Number(limiteHoras || hoursLimit) : null,
+        donationUnit: String(unidadeDoacao || donationUnit || 'unidades').trim() || 'unidades',
+        hoursPerUnit: horasPorUnidade !== undefined || hoursPerUnit !== undefined ? Number(horasPorUnidade ?? hoursPerUnit) : 1,
         conversionRules: regrasConversao || null,
         isUrgent: status === 'Urgente' || req.body.isUrgent === true,
         priorityItems: Array.isArray(itensPrioritarios) && itensPrioritarios.length > 0 ? {
@@ -103,7 +109,7 @@ router.post('/campanhas', ...admin, async (req: Request, res: Response, next) =>
 
 router.put('/campanhas/:id', ...admin, async (req: Request, res: Response, next) => {
   const paramId = String(req.params.id);
-  const { titulo, title, descricao, description, dataInicio, startDate, dataLimite, endDate, status, limiteHoras, hoursLimit } = req.body;
+  const { titulo, title, descricao, description, dataInicio, startDate, dataLimite, endDate, status, limiteHoras, hoursLimit, unidadeDoacao, donationUnit, horasPorUnidade, hoursPerUnit } = req.body;
 
   const finalStart = startDate || dataInicio;
   const finalEnd = endDate || dataLimite;
@@ -128,7 +134,9 @@ router.put('/campanhas/:id', ...admin, async (req: Request, res: Response, next)
           startDate: newStart,
           endDate: newEnd,
           status: autoStatus,
-          hoursLimit: limiteHoras !== undefined || hoursLimit !== undefined ? Number(limiteHoras || hoursLimit) : existing.hoursLimit,
+          hoursLimit: limiteHoras !== undefined || hoursLimit !== undefined ? (limiteHoras || hoursLimit ? Number(limiteHoras || hoursLimit) : null) : existing.hoursLimit,
+          donationUnit: unidadeDoacao !== undefined || donationUnit !== undefined ? String(unidadeDoacao || donationUnit).trim() : existing.donationUnit,
+          hoursPerUnit: horasPorUnidade !== undefined || hoursPerUnit !== undefined ? Number(horasPorUnidade ?? hoursPerUnit) : existing.hoursPerUnit,
         },
         include: { priorityItems: true },
       });
@@ -345,12 +353,14 @@ router.post('/doacoes', authMiddleware, upload.single('foto'), async (req: Reque
     const categoria = z.string().trim().min(2).default('OUTROS').parse(req.body.categoria);
     const quantidade = z.coerce.number().finite().positive().parse(req.body.quantidade);
     const campanhaId = req.body.campanhaId || req.body.campaignId;
+    let campaignDonationUnit: string | null = null;
     if (campanhaId) {
       const campaign = await prisma.campaign.findUnique({ where: { id: String(campanhaId) } });
       if (!campaign) throw AppError.notFound('Campanha não encontrada.');
       if (computeCampaignStatus(campaign.startDate, campaign.endDate, campaign.status) !== CampaignStatus.ACTIVE) {
         throw AppError.badRequest('Esta campanha está fora do período de arrecadação.');
       }
+      campaignDonationUnit = campaign.donationUnit;
     }
 
     const actor = (req as AuthenticatedRequest).user!;
@@ -399,7 +409,7 @@ router.post('/doacoes', authMiddleware, upload.single('foto'), async (req: Reque
               description: tipoItem,
               category: categoria,
               quantity: quantidade,
-              unit: 'unidades',
+              unit: (req.body.unit && String(req.body.unit).trim()) || campaignDonationUnit || 'unidades',
             },
           ],
         },

@@ -27,6 +27,13 @@ export declare class ValidateDonationUseCase {
                 email: string;
                 id: string;
             } | null;
+            campaign: {
+                title: string;
+                id: string;
+                hoursLimit: number | null;
+                donationUnit: string;
+                hoursPerUnit: number;
+            } | null;
         } & {
             status: import("@prisma/client").$Enums.DonationStatus;
             donorName: string | null;

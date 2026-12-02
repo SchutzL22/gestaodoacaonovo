@@ -45,7 +45,7 @@ const anonymousDonationSchema = zod_1.z.object({
         description: zod_1.z.string().min(2, 'Descrição do item é obrigatória'),
         category: zod_1.z.string().min(2, 'Categoria é obrigatória'),
         quantity: zod_1.z.number().positive('Quantidade deve ser maior que zero'),
-        unit: zod_1.z.string().optional().default('unidades'),
+        unit: zod_1.z.string().trim().optional(),
     }))
         .min(1, 'A doação deve conter pelo menos 1 item'),
 });
@@ -53,6 +53,7 @@ router.post('/doacoes/anonima', (0, validationMiddleware_js_1.validate)({ body: 
     try {
         const { donorName, donorCpf, donorPhone, campaignId, evidenceUrl, observation, items, } = req.body;
         let validCampaignId = null;
+        let campaignDonationUnit = null;
         if (campaignId) {
             const camp = await prisma_js_1.prisma.campaign.findUnique({ where: { id: campaignId } });
             if (!camp)
@@ -62,6 +63,7 @@ router.post('/doacoes/anonima', (0, validationMiddleware_js_1.validate)({ body: 
                 return res.status(400).json({ status: 'error', message: 'Esta campanha não está ativa para receber doações.' });
             }
             validCampaignId = campaignId;
+            campaignDonationUnit = camp.donationUnit;
         }
         const donorUser = await prisma_js_1.prisma.user.upsert({
             where: { cpf: 'COMUNIDADE_SEM_LOGIN' },
@@ -87,7 +89,7 @@ router.post('/doacoes/anonima', (0, validationMiddleware_js_1.validate)({ body: 
                         description: item.description,
                         category: item.category,
                         quantity: item.quantity,
-                        unit: item.unit || 'unidades',
+                        unit: item.unit || campaignDonationUnit || 'unidades',
                     })),
                 },
             },

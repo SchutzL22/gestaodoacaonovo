@@ -10,6 +10,7 @@ import {
   reportFilterSchema,
 } from '../../dtos/donation.dto.js';
 import { computeCampaignStatus } from '../../../domain/campaignStatus.js';
+import { calculateDonationHours } from '../../../domain/donationHours.js';
 import { Role, DonationStatus } from '../../../domain/enums/index.js';
 
 describe('Sistema COPER 3.0 - Validação de Perfis e RBAC', () => {
@@ -257,6 +258,57 @@ describe('Sistema COPER 3.0 - Módulo Acadêmico de Cursos e Avaliações', () =
 
       const status = computeCampaignStatus(pastStart, futureEnd, 'CLOSED');
       expect(status).toBe('CLOSED');
+    });
+  });
+
+  describe('Cálculo de Horas na Homologação por Regra da Campanha', () => {
+    it('deve calcular quantidade × equivalência e limitar pelo máximo por doação (ex: 40 kg × 1 h/kg -> 30 h)', () => {
+      const res = calculateDonationHours({
+        quantity: 40,
+        role: Role.ALUNO,
+        hasCampaign: true,
+        hoursPerUnit: 1,
+        hoursLimit: 30,
+      });
+
+      expect(res.rawHours).toBe(40);
+      expect(res.limitHours).toBe(30);
+      expect(res.hoursEarned).toBe(30);
+    });
+
+    it('deve conceder o valor exato quando abaixo do limite por doação (ex: 12 kg × 0.5 h/kg = 6 h)', () => {
+      const res = calculateDonationHours({
+        quantity: 12,
+        role: Role.ALUNO,
+        hasCampaign: true,
+        hoursPerUnit: 0.5,
+        hoursLimit: 30,
+      });
+
+      expect(res.rawHours).toBe(6);
+      expect(res.hoursEarned).toBe(6);
+    });
+
+    it('deve conceder 0 h para perfis CIVIL e PROFESSOR mesmo com regra na campanha', () => {
+      expect(
+        calculateDonationHours({
+          quantity: 40,
+          role: Role.CIVIL,
+          hasCampaign: true,
+          hoursPerUnit: 1,
+          hoursLimit: 30,
+        }).hoursEarned
+      ).toBe(0);
+
+      expect(
+        calculateDonationHours({
+          quantity: 40,
+          role: Role.PROFESSOR,
+          hasCampaign: true,
+          hoursPerUnit: 1,
+          hoursLimit: 30,
+        }).hoursEarned
+      ).toBe(0);
     });
   });
 });

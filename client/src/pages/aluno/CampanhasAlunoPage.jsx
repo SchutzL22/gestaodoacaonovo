@@ -132,8 +132,13 @@ export default function CampanhasAlunoPage() {
                     )}
                   </div>
 
-                  {c.conversionRules && (
-                    <p className="text-[11px] text-[#1D4ED8] font-medium mt-2">{c.conversionRules}</p>
+                  {(c.conversionRules || c.hoursPerUnit !== undefined) && (
+                    <p className="text-[11px] text-[#1D4ED8] font-medium mt-2">
+                      {c.conversionRules ||
+                        `1 ${c.donationUnit || c.unidadeDoacao || 'unidades'} = ${c.hoursPerUnit ?? 1} h${
+                          c.hoursLimit ? ` • Máx. ${c.hoursLimit} h por doação` : ''
+                        }`}
+                    </p>
                   )}
 
                   {c.priorityItems && c.priorityItems.length > 0 && (

@@ -7,6 +7,8 @@ import { AppError } from '../../../domain/errors/AppError.js';
 
 export class CreateDonationUseCase {
   async execute(userId: string, data: CreateDonationInput) {
+    let campaignDonationUnit: string | null = null;
+
     if (data.campaignId) {
       const campaign = await prisma.campaign.findUnique({
         where: { id: data.campaignId },
@@ -18,6 +20,7 @@ export class CreateDonationUseCase {
       if (computeCampaignStatus(campaign.startDate, campaign.endDate, campaign.status) !== CampaignStatus.ACTIVE) {
         throw AppError.badRequest('Não é possível registrar doações para campanhas com status FUTURA ou ENCERRADA.');
       }
+      campaignDonationUnit = campaign.donationUnit;
     }
 
     const authHash = uuidv4();
@@ -38,7 +41,7 @@ export class CreateDonationUseCase {
             description: item.description,
             category: item.category,
             quantity: item.quantity,
-            unit: item.unit || 'unidades',
+            unit: item.unit || campaignDonationUnit || 'unidades',
           })),
         },
       },

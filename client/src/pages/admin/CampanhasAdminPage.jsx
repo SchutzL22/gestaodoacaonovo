@@ -62,7 +62,16 @@ export default function CampanhasAdminPage() {
   const [loading, setLoading] = useState(true);
   const [editando, setEditando] = useState(null);
 
-  const NOVA_FORM_DEFAULT = { titulo: '', dataInicio: '', dataLimite: '', descricao: '', limiteHoras: '', itens: [] };
+  const NOVA_FORM_DEFAULT = {
+    titulo: '',
+    dataInicio: '',
+    dataLimite: '',
+    descricao: '',
+    unidadeDoacao: 'unidades',
+    horasPorUnidade: '1',
+    limiteHoras: '',
+    itens: [],
+  };
   const [novaForm, setNovaForm] = useState(NOVA_FORM_DEFAULT);
   const [editForm, setEditForm] = useState(null);
 
@@ -78,6 +87,11 @@ export default function CampanhasAdminPage() {
     e.preventDefault();
     if (!novaForm.titulo) { toast.error('Título é obrigatório.'); return; }
     if (!novaForm.dataInicio) { toast.error('Data de início é obrigatória.'); return; }
+    if (!novaForm.unidadeDoacao.trim()) { toast.error('Unidade da doação é obrigatória.'); return; }
+    if (novaForm.horasPorUnidade === '' || Number(novaForm.horasPorUnidade) < 0) {
+      toast.error('Equivalência em horas inválida.');
+      return;
+    }
     if (novaForm.dataLimite && novaForm.dataLimite < novaForm.dataInicio) {
       toast.error('A data limite deve ser igual ou posterior à data de início.');
       return;
@@ -88,6 +102,8 @@ export default function CampanhasAdminPage() {
         description: novaForm.descricao,
         startDate: novaForm.dataInicio,
         endDate: novaForm.dataLimite || null,
+        donationUnit: novaForm.unidadeDoacao.trim(),
+        hoursPerUnit: parseFloat(novaForm.horasPorUnidade),
         hoursLimit: novaForm.limiteHoras ? parseFloat(novaForm.limiteHoras) : null,
         priorityItems: novaForm.itens.filter(i => i.nome).map(i => ({
           name: i.nome,
@@ -114,6 +130,8 @@ export default function CampanhasAdminPage() {
       dataInicio: toDateInput(c.startDate || c.dataInicio),
       dataLimite: toDateInput(c.endDate || c.dataLimite),
       descricao: c.description || c.descricao || '',
+      unidadeDoacao: c.donationUnit || c.unidadeDoacao || 'unidades',
+      horasPorUnidade: c.hoursPerUnit ?? c.horasPorUnidade ?? 1,
       limiteHoras: c.hoursLimit || c.limiteHoras || '',
       itens: (c.priorityItems || c.itensPrioritarios || []).map(i => ({
         nome: i.name || i.nome || '',
@@ -125,6 +143,14 @@ export default function CampanhasAdminPage() {
 
   async function handleAtualizar(e) {
     e.preventDefault();
+    if (!editForm.unidadeDoacao?.trim()) {
+      toast.error('Unidade da doação é obrigatória.');
+      return;
+    }
+    if (editForm.horasPorUnidade === '' || Number(editForm.horasPorUnidade) < 0) {
+      toast.error('Equivalência em horas inválida.');
+      return;
+    }
     if (editForm.dataLimite && editForm.dataInicio && editForm.dataLimite < editForm.dataInicio) {
       toast.error('A data limite deve ser igual ou posterior à data de início.');
       return;
@@ -135,6 +161,8 @@ export default function CampanhasAdminPage() {
         description: editForm.descricao,
         startDate: editForm.dataInicio || undefined,
         endDate: editForm.dataLimite || null,
+        donationUnit: editForm.unidadeDoacao.trim(),
+        hoursPerUnit: parseFloat(editForm.horasPorUnidade),
         hoursLimit: editForm.limiteHoras ? parseFloat(editForm.limiteHoras) : null,
         priorityItems: editForm.itens.filter(i => i.nome).map(i => ({
           name: i.nome,
@@ -207,8 +235,20 @@ export default function CampanhasAdminPage() {
                 onChange={e => setNovaForm(f => ({ ...f, dataLimite: e.target.value }))} />
             </div>
             <div className="form-group">
-              <label>Limite de Horas</label>
-              <input type="number" min="0" step="0.5" value={novaForm.limiteHoras}
+              <label>Unidade da Doação *</label>
+              <input type="text" placeholder="Ex: kg, unidades, cestas"
+                value={novaForm.unidadeDoacao} required
+                onChange={e => setNovaForm(f => ({ ...f, unidadeDoacao: e.target.value }))} />
+            </div>
+            <div className="form-group">
+              <label>Equivalência (horas por unidade) *</label>
+              <input type="number" min="0" step="any" placeholder="Ex: 1"
+                value={novaForm.horasPorUnidade} required
+                onChange={e => setNovaForm(f => ({ ...f, horasPorUnidade: e.target.value }))} />
+            </div>
+            <div className="form-group">
+              <label>Máximo de Horas por Doação (h)</label>
+              <input type="number" min="0" step="0.5" placeholder="Ex: 30" value={novaForm.limiteHoras}
                 onChange={e => setNovaForm(f => ({ ...f, limiteHoras: e.target.value }))} />
             </div>
           </div>
@@ -270,9 +310,10 @@ export default function CampanhasAdminPage() {
                 <p className="text-muted" style={{ fontSize: '0.82rem', marginTop: '0.3rem' }}>
                   📅 De {fmt(startDate)} até {endDate ? fmt(endDate) : 'em aberto'}
                 </p>
-                {c.hoursLimit && (
-                  <p className="text-muted" style={{ fontSize: '0.82rem' }}>⏱ Limite: {c.hoursLimit}h</p>
-                )}
+                <p className="text-muted" style={{ fontSize: '0.82rem' }}>
+                  ⚖️ Regra: 1 {c.donationUnit || c.unidadeDoacao || 'unidades'} = {c.hoursPerUnit ?? c.horasPorUnidade ?? 1} h
+                  {(c.hoursLimit || c.limiteHoras) ? ` • Máx. ${c.hoursLimit || c.limiteHoras} h por doação` : ''}
+                </p>
                 {priorityItems.length > 0 && (
                   <div style={{ marginTop: '0.5rem' }}>
                     <p style={{ fontSize: '0.78rem', fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
@@ -337,7 +378,19 @@ export default function CampanhasAdminPage() {
                     onChange={e => setEditForm(f => ({ ...f, dataLimite: e.target.value }))} />
                 </div>
                 <div className="form-group">
-                  <label>Limite de Horas</label>
+                  <label>Unidade da Doação *</label>
+                  <input type="text" placeholder="Ex: kg, unidades, cestas" required
+                    value={editForm.unidadeDoacao}
+                    onChange={e => setEditForm(f => ({ ...f, unidadeDoacao: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label>Equivalência (horas por unidade) *</label>
+                  <input type="number" min="0" step="any" required
+                    value={editForm.horasPorUnidade}
+                    onChange={e => setEditForm(f => ({ ...f, horasPorUnidade: e.target.value }))} />
+                </div>
+                <div className="form-group">
+                  <label>Máximo de Horas por Doação (h)</label>
                   <input type="number" min="0" step="0.5" value={editForm.limiteHoras}
                     onChange={e => setEditForm(f => ({ ...f, limiteHoras: e.target.value }))} />
                 </div>

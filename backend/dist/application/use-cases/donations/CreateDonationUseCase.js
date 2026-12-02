@@ -8,6 +8,7 @@ const index_js_1 = require("../../../domain/enums/index.js");
 const AppError_js_1 = require("../../../domain/errors/AppError.js");
 class CreateDonationUseCase {
     async execute(userId, data) {
+        let campaignDonationUnit = null;
         if (data.campaignId) {
             const campaign = await prisma_js_1.prisma.campaign.findUnique({
                 where: { id: data.campaignId },
@@ -18,6 +19,7 @@ class CreateDonationUseCase {
             if ((0, campaignStatus_js_1.computeCampaignStatus)(campaign.startDate, campaign.endDate, campaign.status) !== index_js_1.CampaignStatus.ACTIVE) {
                 throw AppError_js_1.AppError.badRequest('Não é possível registrar doações para campanhas com status FUTURA ou ENCERRADA.');
             }
+            campaignDonationUnit = campaign.donationUnit;
         }
         const authHash = (0, uuid_1.v4)();
         const donation = await prisma_js_1.prisma.donation.create({
@@ -36,7 +38,7 @@ class CreateDonationUseCase {
                         description: item.description,
                         category: item.category,
                         quantity: item.quantity,
-                        unit: item.unit || 'unidades',
+                        unit: item.unit || campaignDonationUnit || 'unidades',
                     })),
                 },
             },

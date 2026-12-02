@@ -5,6 +5,7 @@ const uuid_1 = require("uuid");
 const prisma_js_1 = require("../../../infrastructure/database/prisma.js");
 const AppError_js_1 = require("../../../domain/errors/AppError.js");
 const index_js_1 = require("../../../domain/enums/index.js");
+const donationHours_js_1 = require("../../../domain/donationHours.js");
 const MailService_js_1 = require("../../../infrastructure/mail/MailService.js");
 const NotificationService_js_1 = require("../../services/NotificationService.js");
 class ValidateDonationUseCase {
@@ -18,6 +19,7 @@ class ValidateDonationUseCase {
                 include: {
                     user: true,
                     items: true,
+                    campaign: true,
                 },
             });
             if (!donation) {
@@ -31,14 +33,16 @@ class ValidateDonationUseCase {
                 throw AppError_js_1.AppError.badRequest('Trava de validação: Não é permitido aprovar horas para aluno com matrícula inativa no sistema.');
             }
             let computedHours = 0;
+            const totalQuantity = donation.items.reduce((sum, item) => sum + Number(item.quantity || 0), 0);
             if (data.status === index_js_1.DonationStatus.APPROVED && isStudent) {
-                computedHours = data.hoursEarned || 0;
-                if (donation.user.semesterHoursLimit && donation.user.semesterHoursLimit > 0) {
-                    const remainingHours = Math.max(0, donation.user.semesterHoursLimit - donation.user.totalHoursEarned);
-                    if (computedHours > remainingHours) {
-                        computedHours = remainingHours;
-                    }
-                }
+                computedHours = (0, donationHours_js_1.calculateDonationHours)({
+                    quantity: totalQuantity,
+                    role: donation.user.role,
+                    hasCampaign: Boolean(donation.campaign),
+                    hoursPerUnit: donation.campaign?.hoursPerUnit,
+                    hoursLimit: donation.campaign?.hoursLimit,
+                    manualHoursEarned: data.hoursEarned,
+                }).hoursEarned;
             }
             const updatedDonation = await tx.donation.update({
                 where: { id: donationId },
@@ -63,6 +67,15 @@ class ValidateDonationUseCase {
                         },
                     },
                     items: true,
+                    campaign: {
+                        select: {
+                            id: true,
+                            title: true,
+                            donationUnit: true,
+                            hoursPerUnit: true,
+                            hoursLimit: true,
+                        },
+                    },
                     validatedBy: {
                         select: { id: true, name: true, email: true },
                     },

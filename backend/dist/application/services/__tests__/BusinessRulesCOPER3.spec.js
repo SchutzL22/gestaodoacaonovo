@@ -4,6 +4,7 @@ const vitest_1 = require("vitest");
 const auth_dto_js_1 = require("../../dtos/auth.dto.js");
 const donation_dto_js_1 = require("../../dtos/donation.dto.js");
 const campaignStatus_js_1 = require("../../../domain/campaignStatus.js");
+const donationHours_js_1 = require("../../../domain/donationHours.js");
 const index_js_1 = require("../../../domain/enums/index.js");
 (0, vitest_1.describe)('Sistema COPER 3.0 - Validação de Perfis e RBAC', () => {
     (0, vitest_1.it)('deve aceitar cadastro de ALUNO com e-mail institucional e matrícula válida', () => {
@@ -215,6 +216,47 @@ const index_js_1 = require("../../../domain/enums/index.js");
             const futureEnd = new Date(Date.now() + 20 * 24 * 60 * 60 * 1000);
             const status = (0, campaignStatus_js_1.computeCampaignStatus)(pastStart, futureEnd, 'CLOSED');
             (0, vitest_1.expect)(status).toBe('CLOSED');
+        });
+    });
+    (0, vitest_1.describe)('Cálculo de Horas na Homologação por Regra da Campanha', () => {
+        (0, vitest_1.it)('deve calcular quantidade × equivalência e limitar pelo máximo por doação (ex: 40 kg × 1 h/kg -> 30 h)', () => {
+            const res = (0, donationHours_js_1.calculateDonationHours)({
+                quantity: 40,
+                role: index_js_1.Role.ALUNO,
+                hasCampaign: true,
+                hoursPerUnit: 1,
+                hoursLimit: 30,
+            });
+            (0, vitest_1.expect)(res.rawHours).toBe(40);
+            (0, vitest_1.expect)(res.limitHours).toBe(30);
+            (0, vitest_1.expect)(res.hoursEarned).toBe(30);
+        });
+        (0, vitest_1.it)('deve conceder o valor exato quando abaixo do limite por doação (ex: 12 kg × 0.5 h/kg = 6 h)', () => {
+            const res = (0, donationHours_js_1.calculateDonationHours)({
+                quantity: 12,
+                role: index_js_1.Role.ALUNO,
+                hasCampaign: true,
+                hoursPerUnit: 0.5,
+                hoursLimit: 30,
+            });
+            (0, vitest_1.expect)(res.rawHours).toBe(6);
+            (0, vitest_1.expect)(res.hoursEarned).toBe(6);
+        });
+        (0, vitest_1.it)('deve conceder 0 h para perfis CIVIL e PROFESSOR mesmo com regra na campanha', () => {
+            (0, vitest_1.expect)((0, donationHours_js_1.calculateDonationHours)({
+                quantity: 40,
+                role: index_js_1.Role.CIVIL,
+                hasCampaign: true,
+                hoursPerUnit: 1,
+                hoursLimit: 30,
+            }).hoursEarned).toBe(0);
+            (0, vitest_1.expect)((0, donationHours_js_1.calculateDonationHours)({
+                quantity: 40,
+                role: index_js_1.Role.PROFESSOR,
+                hasCampaign: true,
+                hoursPerUnit: 1,
+                hoursLimit: 30,
+            }).hoursEarned).toBe(0);
         });
     });
 });

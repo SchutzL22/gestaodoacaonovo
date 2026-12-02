@@ -382,5 +382,74 @@ describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.t
       const resVazio = await request(app).get('/api/public/validar?code=%20%20%20');
       expect(resVazio.status).toBe(404);
     });
+
+    it('deve calcular horas pela regra da campanha (40 kg × 1 h/kg com limite 30 h = 30 h) ignorando histórico do aluno e gravando igual no comprovante', async () => {
+      const saldoAnterior = alunoAtivo.totalHoursEarned ?? 0;
+      const limiteSemestralAnterior = alunoAtivo.semesterHoursLimit ?? 40;
+
+      // Mesmo com histórico alto (35h de 40h semestrais), o histórico não entra no cálculo desta doação
+      await prisma.user.update({
+        where: { id: alunoAtivo.id },
+        data: { semesterHoursLimit: 40, totalHoursEarned: 35 },
+      });
+
+      const campRegraRes = await request(app)
+        .post('/api/campaigns')
+        .set('Authorization', `Bearer ${coperToken}`)
+        .send({
+          title: `Campanha Regra COPER ${Date.now()}`,
+          description: 'Teste de regra unidade + equivalência + limite por doação.',
+          startDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          donationUnit: 'kg',
+          hoursPerUnit: 1,
+          hoursLimit: 30,
+        });
+
+      expect(campRegraRes.status).toBe(201);
+      const campRegra = campRegraRes.body.data.campaign;
+      expect(campRegra.donationUnit).toBe('kg');
+      expect(campRegra.hoursPerUnit).toBe(1);
+      expect(campRegra.hoursLimit).toBe(30);
+
+      const createRes = await request(app)
+        .post('/api/donations')
+        .set('Authorization', `Bearer ${alunoToken}`)
+        .send({
+          campaignId: campRegra.id,
+          items: [{ description: 'Arroz e Feijão', category: 'ALIMENTOS', quantity: 40 }],
+        });
+
+      expect(createRes.status).toBe(201);
+      const donationCreated = createRes.body.data.donation;
+      expect(donationCreated.items[0].unit).toBe('kg');
+
+      // Aprovação sem hoursEarned no body: backend calcula pela regra (40 × 1 = 40 -> teto 30h)
+      const valRes = await request(app)
+        .patch(`/api/donations/${donationCreated.id}/validate`)
+        .set('Authorization', `Bearer ${coperToken}`)
+        .send({ status: DonationStatus.APPROVED });
+
+      expect(valRes.status).toBe(200);
+      expect(valRes.body.data.donation.hoursEarned).toBe(30);
+      expect(valRes.body.data.certificate.hours).toBe(30);
+
+      const valPublic = await request(app).get(`/api/public/validar/${valRes.body.data.certificate.authHash}`);
+      expect(valPublic.status).toBe(200);
+      expect(valPublic.body.data.hoursEarned).toBe(30);
+
+      const userAfter = await prisma.user.findUnique({ where: { id: alunoAtivo.id } });
+      expect(userAfter?.totalHoursEarned).toBe(35 + 30);
+
+      // Limpeza
+      await prisma.certificate.delete({ where: { id: valRes.body.data.certificate.id } });
+      await prisma.donationItem.deleteMany({ where: { donationId: donationCreated.id } });
+      await prisma.donation.delete({ where: { id: donationCreated.id } });
+      await prisma.campaign.delete({ where: { id: campRegra.id } });
+      await prisma.user.update({
+        where: { id: alunoAtivo.id },
+        data: { totalHoursEarned: saldoAnterior, semesterHoursLimit: limiteSemestralAnterior },
+      });
+    });
   });
 });
