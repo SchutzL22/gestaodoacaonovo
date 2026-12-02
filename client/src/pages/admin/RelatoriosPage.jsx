@@ -19,8 +19,6 @@ import {
 import toast from 'react-hot-toast';
 import { getSessao } from '../../services/api';
 
-// ── Helpers ───────────────────────────────────────────────────────────────────
-
 function getUser() {
   try {
     const rawUser = localStorage.getItem('coper_usuario');
@@ -37,28 +35,33 @@ function getToken() {
   return getSessao()?.accessToken || '';
 }
 
+function toLocalISODate(d = new Date()) {
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
 function fmtDate(iso) {
   if (!iso) return '—';
-  return new Date(iso).toLocaleDateString('pt-BR');
+  return new Date(iso).toLocaleDateString('pt-BR', { timeZone: 'UTC' });
 }
 
 function defaultStart() {
   const d = new Date();
   d.setDate(d.getDate() - 90);
-  return d.toISOString().slice(0, 10);
+  return toLocalISODate(d);
 }
 
 function defaultEnd() {
-  return new Date().toISOString().slice(0, 10);
+  return toLocalISODate();
 }
 
 const STATUS_BADGE = {
-  APPROVED: { label: 'Aprovada', cls: 'bg-green-900/50 text-green-400 border border-green-700' },
-  PENDING:  { label: 'Pendente', cls: 'bg-yellow-900/50 text-yellow-400 border border-yellow-700' },
-  REJECTED: { label: 'Reprovada', cls: 'bg-red-900/50 text-red-400 border border-red-700' },
+  APPROVED: { label: 'Aprovada', cls: 'bg-[#DCFCE7] text-[#166534]' },
+  PENDING:  { label: 'Pendente', cls: 'bg-[#FEF3C7] text-[#92400E]' },
+  REJECTED: { label: 'Reprovada', cls: 'bg-[#FEE2E2] text-[#991B1B]' },
 };
-
-// ── Componente principal ───────────────────────────────────────────────────────
 
 export default function RelatoriosPage() {
   const user = getUser();
@@ -87,7 +90,6 @@ export default function RelatoriosPage() {
   const [retentionLoading, setRetentionLoading] = useState(false);
   const [retentionResult, setRetentionResult]   = useState(null);
 
-  // Carregar lista de campanhas para o filtro
   useEffect(() => {
     async function loadCampaigns() {
       try {
@@ -104,11 +106,9 @@ export default function RelatoriosPage() {
     loadCampaigns();
   }, []);
 
-  // ── Validação front-end RN10 ─────────────────────────────────────────────
   const rangeMs = new Date(endDate).getTime() - new Date(startDate).getTime();
   const rangeExceeds1Year = rangeMs > 365 * 24 * 60 * 60 * 1000;
 
-  // ── Buscar dados consolidados ─────────────────────────────────────────────
   useEffect(() => {
     const controller = new AbortController();
     const params = new URLSearchParams({ ...consulta, page: String(consulta.page), limit: '20' });
@@ -146,7 +146,6 @@ export default function RelatoriosPage() {
     setConsulta(prev => ({ ...prev, page: pg }));
   }
 
-  // ── Exportar arquivo (PDF ou CSV) ─────────────────────────────────────────
   async function exportFile(format) {
     if (rangeExceeds1Year) {
       toast.error('Intervalo máximo permitido é de 1 ano (RN10)');
@@ -167,7 +166,7 @@ export default function RelatoriosPage() {
         throw new Error(json.message || `Erro ao exportar ${format.toUpperCase()}`);
       }
       const blob = await res.blob();
-      const today = new Date().toISOString().slice(0, 10);
+      const today = toLocalISODate();
       const filename = format === 'pdf'
         ? `relatorio-coper-${today}.pdf`
         : `doacoes-coper-${today}.csv`;
@@ -187,9 +186,8 @@ export default function RelatoriosPage() {
     }
   }
 
-  // ── Limpeza de retenção ───────────────────────────────────────────────────
   async function runRetentionCleanup() {
-    if (!confirm('⚠️ Esta ação executa a política de retenção LGPD (2 anos), anonimizando ou deletando registros expirados. Deseja prosseguir?')) return;
+    if (!confirm('Esta ação executa a política de retenção LGPD (2 anos), anonimizando ou deletando registros expirados. Deseja prosseguir?')) return;
     setRetentionLoading(true);
     setRetentionResult(null);
     try {
@@ -209,34 +207,32 @@ export default function RelatoriosPage() {
     }
   }
 
-  // ── KPI Cards ─────────────────────────────────────────────────────────────
   const kpiCards = summary
     ? [
-        { label: 'Total de Doações', value: summary.totalDonations, icon: Package, color: 'text-cyan-400', bg: 'border-cyan-700/40' },
-        { label: 'Horas Complementares', value: `${summary.totalHoursGranted}h`, icon: Award, color: 'text-green-400', bg: 'border-green-700/40' },
-        { label: 'Itens Arrecadados', value: `${summary.totalItemsCollected} un`, icon: TrendingUp, color: 'text-purple-400', bg: 'border-purple-700/40' },
-        { label: 'Impacto Estimado', value: `~${summary.estimatedSocialImpact?.beneficiariesAssisted} pessoas`, icon: Users, color: 'text-yellow-400', bg: 'border-yellow-700/40' },
+        { label: 'Total de Doações', value: summary.totalDonations, icon: Package, color: 'text-[#0B3B60]', iconBg: 'bg-[#EFF6FF] text-[#0B3B60]' },
+        { label: 'Horas Complementares', value: `${summary.totalHoursGranted}h`, icon: Award, color: 'text-[#166534]', iconBg: 'bg-[#DCFCE7] text-[#166534]' },
+        { label: 'Itens Arrecadados', value: `${summary.totalItemsCollected} un`, icon: TrendingUp, color: 'text-[#1D4ED8]', iconBg: 'bg-[#EFF6FF] text-[#1D4ED8]' },
+        { label: 'Impacto Estimado', value: `~${summary.estimatedSocialImpact?.beneficiariesAssisted} pessoas`, icon: Users, color: 'text-[#92400E]', iconBg: 'bg-[#FEF3C7] text-[#92400E]' },
       ]
     : [];
 
-  // ── Render ────────────────────────────────────────────────────────────────
   return (
-    <div className="page-section">
+    <div className="page-section space-y-5">
       {/* Título & Ações Principais */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 mb-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
-          <h1 className="page-title">Relatórios Consolidados</h1>
-          <p className="text-sm text-gray-400 mt-1">
-            Exportação institucional de dados — COPER / FMP &nbsp;·&nbsp; Retenção de 2 anos (LGPD) &nbsp;·&nbsp; Filtro máx. 1 ano (RN10)
+          <h1 className="text-xl sm:text-2xl font-bold text-[#0B3B60] m-0">Relatórios Consolidados</h1>
+          <p className="text-sm text-[#475569] mt-1">
+            Exportação institucional de dados — COPER / FMP · Retenção de 2 anos (LGPD) · Filtro máx. 1 ano (RN10)
           </p>
         </div>
 
         {/* Botões de exportação */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2.5 flex-wrap">
           <button
             onClick={() => exportFile('pdf')}
             disabled={exporting.pdf || rangeExceeds1Year}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-blue-700 hover:bg-blue-600 text-white text-sm font-medium disabled:opacity-50 transition shadow-sm"
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#0B3B60] hover:bg-[#082A45] text-white text-sm font-semibold disabled:opacity-50 transition shadow-sm"
           >
             {exporting.pdf
               ? <RefreshCw size={15} className="animate-spin" />
@@ -248,7 +244,7 @@ export default function RelatoriosPage() {
             <button
               onClick={() => exportFile('csv')}
               disabled={exporting.csv || rangeExceeds1Year}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg bg-emerald-700 hover:bg-emerald-600 text-white text-sm font-medium disabled:opacity-50 transition shadow-sm"
+              className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#1D4ED8] hover:bg-[#2563EB] text-white text-sm font-semibold disabled:opacity-50 transition shadow-sm"
             >
               {exporting.csv
                 ? <RefreshCw size={15} className="animate-spin" />
@@ -260,19 +256,18 @@ export default function RelatoriosPage() {
       </div>
 
       {/* Painel de Filtros Avançados */}
-      <div className="bg-[#0D2137] border border-[#1E3A5F] rounded-xl p-4 mb-5">
-        <div className="text-xs font-semibold text-cyan-400 uppercase tracking-wider mb-3 flex items-center gap-1.5">
-          <Filter size={14} />
+      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-sm">
+        <div className="text-xs font-bold text-[#0B3B60] uppercase tracking-wider mb-3 flex items-center gap-1.5">
+          <Filter size={14} className="text-[#1D4ED8]" />
           Filtros de Consulta
         </div>
         <div className="flex flex-wrap gap-4 items-end">
-          {/* Filtro por Campanha */}
           <div className="flex flex-col gap-1 min-w-[220px]">
-            <label className="text-xs text-gray-400 font-medium">Campanha</label>
+            <label className="text-xs text-[#475569] font-semibold">Campanha</label>
             <select
               value={campaignId}
               onChange={(e) => setCampaignId(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[#0A1628] border border-[#1E3A5F] text-white text-sm focus:outline-none focus:border-cyan-500"
+              className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] text-sm focus:outline-none focus:border-[#0B3B60]"
             >
               <option value="">Todas as Campanhas</option>
               {campaigns.map((c) => (
@@ -283,35 +278,32 @@ export default function RelatoriosPage() {
             </select>
           </div>
 
-          {/* Filtro Data Início */}
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-400 font-medium">Data Início</label>
+            <label className="text-xs text-[#475569] font-semibold">Data Início</label>
             <input
               type="date"
               value={startDate}
               onChange={(e) => setStartDate(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[#0A1628] border border-[#1E3A5F] text-white text-sm focus:outline-none focus:border-cyan-500"
+              className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] text-sm focus:outline-none focus:border-[#0B3B60]"
             />
           </div>
 
-          {/* Filtro Data Fim */}
           <div className="flex flex-col gap-1">
-            <label className="text-xs text-gray-400 font-medium">Data Fim</label>
+            <label className="text-xs text-[#475569] font-semibold">Data Fim</label>
             <input
               type="date"
               value={endDate}
               onChange={(e) => setEndDate(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[#0A1628] border border-[#1E3A5F] text-white text-sm focus:outline-none focus:border-cyan-500"
+              className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] text-sm focus:outline-none focus:border-[#0B3B60]"
             />
           </div>
 
-          {/* Filtro Status */}
           <div className="flex flex-col gap-1 min-w-[140px]">
-            <label className="text-xs text-gray-400 font-medium">Status</label>
+            <label className="text-xs text-[#475569] font-semibold">Status</label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
-              className="px-3 py-2 rounded-lg bg-[#0A1628] border border-[#1E3A5F] text-white text-sm focus:outline-none focus:border-cyan-500"
+              className="px-3 py-2 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] text-sm focus:outline-none focus:border-[#0B3B60]"
             >
               <option value="ALL">Todos os Status</option>
               <option value="APPROVED">Aprovadas</option>
@@ -323,7 +315,7 @@ export default function RelatoriosPage() {
           <button
             onClick={handleFilter}
             disabled={loading}
-            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-cyan-700 hover:bg-cyan-600 text-white text-sm font-medium disabled:opacity-50 transition"
+            className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[#0B3B60] hover:bg-[#082A45] text-white text-sm font-semibold disabled:opacity-50 transition"
           >
             {loading ? <RefreshCw size={14} className="animate-spin" /> : <RefreshCw size={14} />}
             Filtrar
@@ -332,21 +324,23 @@ export default function RelatoriosPage() {
 
         {/* Alerta RN10 */}
         {rangeExceeds1Year && (
-          <div className="mt-3 flex items-center gap-2 text-red-400 text-sm bg-red-900/20 border border-red-700/40 rounded-lg px-3 py-2">
+          <div className="mt-3 flex items-center gap-2 text-[#991B1B] text-sm bg-[#FEE2E2] border border-[#FECACA] rounded-lg px-3 py-2">
             <AlertTriangle size={15} />
-            <span>⚠️ Regra de Negócio RN10: O intervalo máximo permitido para relatórios é de <strong>1 ano</strong>. Ajuste o período selecionado.</span>
+            <span>Regra de Negócio RN10: O intervalo máximo permitido para relatórios é de <strong>1 ano</strong>. Ajuste o período selecionado.</span>
           </div>
         )}
       </div>
 
       {/* KPI Cards */}
       {summary && (
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
           {kpiCards.map((k) => (
-            <div key={k.label} className={`bg-[#0D2137] border ${k.bg} rounded-xl p-4 flex items-center gap-3`}>
-              <k.icon size={28} className={k.color} />
+            <div key={k.label} className="bg-white border border-[#E2E8F0] rounded-xl p-4 flex items-center gap-3 shadow-sm">
+              <div className={`w-11 h-11 rounded-xl flex items-center justify-center shrink-0 ${k.iconBg}`}>
+                <k.icon size={22} />
+              </div>
               <div>
-                <p className="text-xs text-gray-400">{k.label}</p>
+                <p className="text-xs font-semibold text-[#475569]">{k.label}</p>
                 <p className={`text-xl font-bold ${k.color}`}>{k.value}</p>
               </div>
             </div>
@@ -356,17 +350,19 @@ export default function RelatoriosPage() {
 
       {/* Sub-cards de status */}
       {summary && (
-        <div className="grid grid-cols-3 gap-3 mb-5">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
           {[
-            { label: 'Aprovadas', val: summary.APPROVED, icon: CheckCircle2, cls: 'text-green-400' },
-            { label: 'Pendentes', val: summary.PENDING, icon: Clock, cls: 'text-yellow-400' },
-            { label: 'Reprovadas', val: summary.REJECTED, icon: XCircle, cls: 'text-red-400' },
+            { label: 'Aprovadas', val: summary.APPROVED, icon: CheckCircle2, cls: 'text-[#166534]', bg: 'bg-[#DCFCE7]' },
+            { label: 'Pendentes', val: summary.PENDING, icon: Clock, cls: 'text-[#92400E]', bg: 'bg-[#FEF3C7]' },
+            { label: 'Reprovadas', val: summary.REJECTED, icon: XCircle, cls: 'text-[#991B1B]', bg: 'bg-[#FEE2E2]' },
           ].map((s) => (
-            <div key={s.label} className="bg-[#0D2137] border border-[#1E3A5F] rounded-lg px-4 py-3 flex items-center gap-3">
-              <s.icon size={18} className={s.cls} />
+            <div key={s.label} className="bg-white border border-[#E2E8F0] rounded-xl px-4 py-3 flex items-center gap-3 shadow-sm">
+              <div className={`w-9 h-9 rounded-lg flex items-center justify-center ${s.bg} ${s.cls}`}>
+                <s.icon size={18} />
+              </div>
               <div>
-                <p className="text-xs text-gray-400">{s.label}</p>
-                <p className={`font-bold ${s.cls}`}>{s.val}</p>
+                <p className="text-xs font-semibold text-[#475569]">{s.label}</p>
+                <p className={`font-bold text-base ${s.cls}`}>{s.val}</p>
               </div>
             </div>
           ))}
@@ -375,25 +371,25 @@ export default function RelatoriosPage() {
 
       {/* Tabela de doações (apenas COPER) */}
       {isCoper && (
-        <div className="bg-[#0D2137] border border-[#1E3A5F] rounded-xl overflow-hidden mb-5">
-          <div className="px-5 py-4 border-b border-[#1E3A5F] flex items-center justify-between">
-            <span className="font-semibold text-white text-sm">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
+          <div className="px-5 py-4 border-b border-[#E2E8F0] flex items-center justify-between bg-white">
+            <span className="font-bold text-[#0B3B60] text-sm">
               Detalhamento de Doações ({pagination?.total ?? donations.length} registros)
             </span>
             {pagination && pagination.totalPages > 1 && (
-              <div className="flex items-center gap-2 text-xs text-gray-400">
+              <div className="flex items-center gap-2 text-xs text-[#475569]">
                 <button
                   onClick={() => handlePage(page - 1)}
                   disabled={page <= 1}
-                  className="p-1 rounded hover:bg-[#1E3A5F] disabled:opacity-40"
+                  className="p-1.5 rounded border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 text-[#0B3B60]"
                 >
                   <ChevronLeft size={16} />
                 </button>
-                <span>Página {page} de {pagination.totalPages}</span>
+                <span className="font-semibold text-[#0F172A]">Página {page} de {pagination.totalPages}</span>
                 <button
                   onClick={() => handlePage(page + 1)}
                   disabled={page >= pagination.totalPages}
-                  className="p-1 rounded hover:bg-[#1E3A5F] disabled:opacity-40"
+                  className="p-1.5 rounded border border-[#E2E8F0] hover:bg-[#F1F5F9] disabled:opacity-40 text-[#0B3B60]"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -402,49 +398,49 @@ export default function RelatoriosPage() {
           </div>
 
           {loading ? (
-            <div className="p-8 text-center text-gray-400 flex items-center justify-center gap-2">
-              <RefreshCw size={16} className="animate-spin" />
+            <div className="p-8 text-center text-[#475569] flex items-center justify-center gap-2">
+              <RefreshCw size={16} className="animate-spin text-[#0B3B60]" />
               <span>Carregando doações...</span>
             </div>
           ) : donations.length === 0 ? (
-            <div className="p-8 text-center text-gray-500 text-sm">
+            <div className="p-8 text-center text-[#475569] text-sm">
               Nenhuma doação encontrada para os filtros selecionados.
             </div>
           ) : (
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs text-gray-300">
-                <thead className="bg-[#0A1628] text-gray-400 uppercase tracking-wider text-[11px]">
+              <table className="w-full text-left text-xs text-[#0F172A]">
+                <thead className="bg-[#0B3B60] text-white uppercase tracking-wider text-[11px]">
                   <tr>
-                    <th className="px-4 py-3">Doador</th>
-                    <th className="px-4 py-3">Campanha</th>
-                    <th className="px-4 py-3">Itens</th>
-                    <th className="px-4 py-3">Status</th>
-                    <th className="px-4 py-3 text-right">Horas</th>
-                    <th className="px-4 py-3">Data</th>
+                    <th className="px-4 py-3 font-semibold">Doador</th>
+                    <th className="px-4 py-3 font-semibold">Campanha</th>
+                    <th className="px-4 py-3 font-semibold">Itens</th>
+                    <th className="px-4 py-3 font-semibold">Status</th>
+                    <th className="px-4 py-3 font-semibold text-right">Horas</th>
+                    <th className="px-4 py-3 font-semibold">Data</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#1E3A5F]/60">
+                <tbody className="divide-y divide-[#E2E8F0]">
                   {donations.map((d) => {
                     const donorName = d.donorName
                       ? `${d.donorName} (externo)`
                       : (d.user?.name || '—');
-                    const badge = STATUS_BADGE[d.status] || { label: d.status, cls: '' };
+                    const badge = STATUS_BADGE[d.status] || { label: d.status, cls: 'bg-[#F1F5F9] text-[#475569]' };
                     return (
-                      <tr key={d.id} className="hover:bg-[#112843] transition">
-                        <td className="px-4 py-3 font-medium text-white">{donorName}</td>
-                        <td className="px-4 py-3 text-gray-400">{d.campaign?.title || 'Sem campanha'}</td>
-                        <td className="px-4 py-3">
+                      <tr key={d.id} className="hover:bg-[#F1F5F9] transition">
+                        <td className="px-4 py-3 font-semibold text-[#0F172A]">{donorName}</td>
+                        <td className="px-4 py-3 text-[#475569]">{d.campaign?.title || 'Sem campanha'}</td>
+                        <td className="px-4 py-3 text-[#0F172A]">
                           {d.items?.map((it) => `${it.quantity}x ${it.description}`).join(', ') || '—'}
                         </td>
                         <td className="px-4 py-3">
-                          <span className={`inline-block px-2 py-0.5 rounded text-[11px] font-semibold ${badge.cls}`}>
+                          <span className={`inline-block px-2.5 py-0.5 rounded-full text-[11px] font-bold ${badge.cls}`}>
                             {badge.label}
                           </span>
                         </td>
-                        <td className="px-4 py-3 text-right font-medium text-cyan-400">
+                        <td className="px-4 py-3 text-right font-bold text-[#1D4ED8]">
                           {d.hoursEarned > 0 ? `${d.hoursEarned}h` : '—'}
                         </td>
-                        <td className="px-4 py-3 text-gray-400">{fmtDate(d.createdAt)}</td>
+                        <td className="px-4 py-3 text-[#475569]">{fmtDate(d.createdAt)}</td>
                       </tr>
                     );
                   })}
@@ -457,26 +453,26 @@ export default function RelatoriosPage() {
 
       {/* Painel LGPD / Retenção de 2 Anos (apenas COPER) */}
       {isCoper && (
-        <div className="bg-[#0D2137] border border-[#1E3A5F] rounded-xl overflow-hidden">
+        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-sm">
           <button
             onClick={() => setRetentionOpen(!retentionOpen)}
-            className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#112843] transition"
+            className="w-full px-5 py-3.5 flex items-center justify-between text-left hover:bg-[#F1F5F9] transition"
           >
-            <div className="flex items-center gap-2 text-sm font-semibold text-gray-300">
-              <Trash2 size={16} className="text-orange-400" />
+            <div className="flex items-center gap-2 text-sm font-bold text-[#0B3B60]">
+              <Trash2 size={16} className="text-[#991B1B]" />
               <span>Governança LGPD — Política de Retenção de Dados (2 Anos)</span>
             </div>
-            <span className="text-xs text-gray-400">{retentionOpen ? '▲ Recolher' : '▼ Expandir'}</span>
+            <span className="text-xs font-semibold text-[#1D4ED8]">{retentionOpen ? '▲ Recolher' : '▼ Expandir'}</span>
           </button>
 
           {retentionOpen && (
-            <div className="px-5 pb-5 pt-2 border-t border-[#1E3A5F]/60 text-xs text-gray-400 space-y-3">
+            <div className="px-5 pb-5 pt-3 border-t border-[#E2E8F0] text-xs text-[#475569] space-y-3 bg-[#F1F5F9]/50">
               <p>
                 Conforme as regras <strong>RF07, RNF06, RN09 e RN14</strong>, o sistema mantém o histórico operacional de doações por <strong>2 anos</strong>.
-                A rotina de limpeza é executada automaticamente pelo servidor diariamente às <strong>02:00</strong> (via <code className="text-cyan-400">node-cron</code>),
+                A rotina de limpeza é executada automaticamente pelo servidor diariamente às <strong>02:00</strong> (via <code className="text-[#0B3B60] font-semibold">node-cron</code>),
                 mas pode ser acionada manualmente pela equipe COPER a qualquer momento.
               </p>
-              <ul className="list-disc list-inside space-y-1 text-gray-300">
+              <ul className="list-disc list-inside space-y-1 text-[#0F172A]">
                 <li>Doações com certificado/declaração emitida são <strong>anonimizadas</strong> (nome e CPF substituídos).</li>
                 <li>Doações sem emissão documental são <strong>removidas definitivamente</strong>.</li>
                 <li>Cada execução gera uma entrada auditável nos logs persistentes do sistema.</li>
@@ -486,7 +482,7 @@ export default function RelatoriosPage() {
                 <button
                   onClick={runRetentionCleanup}
                   disabled={retentionLoading}
-                  className="flex items-center gap-2 px-3 py-2 rounded-lg bg-orange-700 hover:bg-orange-600 text-white font-medium disabled:opacity-50 transition"
+                  className="flex items-center gap-2 px-3.5 py-2 rounded-lg bg-[#991B1B] hover:bg-[#7F1D1D] text-white font-semibold disabled:opacity-50 transition"
                 >
                   {retentionLoading
                     ? <RefreshCw size={13} className="animate-spin" />
@@ -496,14 +492,14 @@ export default function RelatoriosPage() {
               </div>
 
               {retentionResult && (
-                <div className="mt-3 p-3 rounded-lg bg-slate-900 border border-slate-700 text-slate-300 space-y-1">
-                  <div className="font-semibold text-green-400 flex items-center gap-1.5">
+                <div className="mt-3 p-3.5 rounded-lg bg-white border border-[#E2E8F0] text-[#0F172A] space-y-1">
+                  <div className="font-bold text-[#166534] flex items-center gap-1.5">
                     <CheckCircle2 size={14} />
                     Resultado da Execução:
                   </div>
                   <div>• Registros deletados: <strong>{retentionResult.deletedCount}</strong></div>
                   <div>• Registros anonimizados (LGPD): <strong>{retentionResult.anonymizedCount}</strong></div>
-                  <div>• Data de corte aplicada: <strong>{new Date(retentionResult.cutoffDate).toLocaleDateString('pt-BR')}</strong></div>
+                  <div>• Data de corte aplicada: <strong>{new Date(retentionResult.cutoffDate).toLocaleDateString('pt-BR', { timeZone: 'UTC' })}</strong></div>
                   <div>• Executado em: <strong>{new Date(retentionResult.executedAt).toLocaleString('pt-BR')}</strong></div>
                   <div>• Duração: <strong>{retentionResult.executionTimeMs}ms</strong></div>
                 </div>

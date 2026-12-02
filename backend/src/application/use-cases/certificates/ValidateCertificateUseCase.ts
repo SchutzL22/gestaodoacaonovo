@@ -4,21 +4,30 @@ import { DocType, DonationStatus, UserRole } from '../../../domain/enums/index.j
 
 export class ValidateCertificateUseCase {
   async execute(authHash: string) {
-    if (!authHash) {
-      throw AppError.badRequest('Código de autenticidade (hash) não informado.');
+    const cleanHash = typeof authHash === 'string' ? authHash.trim() : '';
+    if (!cleanHash) {
+      throw AppError.notFound('Código verificador (hash) não informado. Informe um token válido para consulta.');
     }
 
-    const cleanHash = authHash.trim();
-    const aliasMap: Record<string, string> = {
-      'tok-luc-001': 'f7a2c091-8d2b-4fa3-9f12-9c1048b61a32',
-      'tok-edu-001': 'b1c3d5e7-2a4f-41e9-89b6-45a892b109e4',
-    };
-    const targetHash = aliasMap[cleanHash.toLowerCase()] || cleanHash;
+    // Rejeita códigos malformados ou com caracteres inválidos retornando 404 claro
+    if (!/^[A-Za-z0-9_-]{3,128}$/.test(cleanHash)) {
+      throw AppError.notFound('Código verificador inválido ou malformado. Confira os caracteres digitados e tente novamente.');
+    }
 
-    // 1. Busca primeiro na tabela de Certificados Oficiais
+    const normalized = cleanHash.toLowerCase();
+    const aliasMap: Record<string, string[]> = {
+      'tok-luc-001': ['f7a2c091-8d2b-4fa3-9f12-9c1048b61a32', 'fmp-d001-lucas-agasalho-2026'],
+      'tok-edu-001': ['b1c3d5e7-2a4f-41e9-89b6-45a892b109e4', 'fmp-d002-eduardo-alimentos-2026'],
+    };
+    const candidates = aliasMap[normalized] || [normalized];
+
+    // 1. Busca primeiro na tabela de Certificados Oficiais (case-insensitive)
     const certificate = await prisma.certificate.findFirst({
       where: {
-        OR: [{ authHash: targetHash }, { id: targetHash }],
+        OR: candidates.flatMap((c) => [
+          { authHash: { equals: c, mode: 'insensitive' } },
+          { id: { equals: c, mode: 'insensitive' } },
+        ]),
       },
       include: {
         user: {
@@ -35,6 +44,9 @@ export class ValidateCertificateUseCase {
           include: {
             items: true,
             validatedBy: {
+              select: { name: true, email: true },
+            },
+            receivedBy: {
               select: { name: true, email: true },
             },
             campaign: {
@@ -57,15 +69,17 @@ export class ValidateCertificateUseCase {
     });
 
     if (certificate) {
-      const rawCpf = certificate.donation?.donorCpf || certificate.user.cpf;
+      const rawCpf = certificate.donation?.donorCpf || certificate.user?.cpf || '';
+      const cpfDigits = rawCpf.replace(/\D/g, '');
       const maskedCpf =
-        rawCpf && rawCpf.length === 11
-          ? `***.${rawCpf.substring(3, 6)}.${rawCpf.substring(6, 9)}-**`
+        cpfDigits.length === 11
+          ? `***.${cpfDigits.substring(3, 6)}.${cpfDigits.substring(6, 9)}-**`
           : '***.***.***-**';
 
       const isCourse = certificate.type === DocType.COURSE_CERTIFICATE;
-      const isStudent = certificate.user.role === UserRole.ALUNO;
+      const isStudent = certificate.user?.role === UserRole.ALUNO;
       const hours = isStudent || isCourse ? certificate.hours || 0 : 0;
+      const meta = (certificate.metadata || {}) as Record<string, any>;
 
       let docTypeName = '';
       if (isCourse) {
@@ -82,8 +96,8 @@ export class ValidateCertificateUseCase {
         documentType: certificate.type,
         documentTypeName: docTypeName,
         isStudent,
-        holderName: certificate.donation?.donorName || certificate.user.name,
-        beneficiaryName: certificate.donation?.donorName || certificate.user.name,
+        holderName: certificate.donation?.donorName || meta.doador || meta.donorName || certificate.user?.name,
+        beneficiaryName: certificate.donation?.donorName || meta.doador || meta.donorName || certificate.user?.name,
         holderCpfMasked: maskedCpf,
         beneficiaryCpfMasked: maskedCpf,
         title: certificate.title,
@@ -94,13 +108,14 @@ export class ValidateCertificateUseCase {
         status: 'AUTÊNTICO E VERIFICADO',
         details: {
           metadata: certificate.metadata,
-          matricula: certificate.user.matricula,
-          role: certificate.user.role,
-          courseTitle: certificate.enrollment?.classroom.course.title,
-          classroomCode: certificate.enrollment?.classroom.code,
-          instructorName: certificate.enrollment?.classroom.course.instructor?.name,
+          matricula: certificate.user?.matricula || meta.matricula,
+          role: certificate.user?.role,
+          courseTitle: certificate.enrollment?.classroom?.course?.title || meta.course || meta.courseTitle,
+          classroomCode: certificate.enrollment?.classroom?.code || meta.classroomCode,
+          instructorName: certificate.enrollment?.classroom?.course?.instructor?.name || meta.instructor,
           campaignTitle: certificate.donation?.campaign?.title,
-          validatedByName: certificate.donation?.validatedBy?.name,
+          validatedByName: certificate.donation?.validatedBy?.name || meta.validator,
+          receivedByName: certificate.donation?.receivedBy?.name,
           donationSummary: certificate.donation?.items.map((i) => `${i.quantity}x ${i.description}`),
           donationItemsCount: certificate.donation?.items.length || 0,
           items: certificate.donation?.items.map((i) => ({
@@ -113,10 +128,13 @@ export class ValidateCertificateUseCase {
       };
     }
 
-    // 2. Se não encontrar em Certificate, busca em Doações Aprovadas (APPROVED)
+    // 2. Se não encontrar em Certificate, busca em Doações (case-insensitive)
     const donation = await prisma.donation.findFirst({
       where: {
-        OR: [{ authHash: targetHash }, { id: targetHash }],
+        OR: candidates.flatMap((c) => [
+          { authHash: { equals: c, mode: 'insensitive' } },
+          { id: { equals: c, mode: 'insensitive' } },
+        ]),
       },
       include: {
         user: {
@@ -156,11 +174,11 @@ export class ValidateCertificateUseCase {
         }
       }
 
-      // Doação Aprovada
-      const rawCpf = donation.donorCpf || donation.user.cpf;
+      const rawCpf = donation.donorCpf || donation.user.cpf || '';
+      const cpfDigits = rawCpf.replace(/\D/g, '');
       const maskedCpf =
-        rawCpf && rawCpf.replace(/\D/g, '').length === 11
-          ? `***.${rawCpf.replace(/\D/g, '').substring(3, 6)}.${rawCpf.replace(/\D/g, '').substring(6, 9)}-**`
+        cpfDigits.length === 11
+          ? `***.${cpfDigits.substring(3, 6)}.${cpfDigits.substring(6, 9)}-**`
           : '***.***.***-**';
 
       const isStudent = donation.user.role === UserRole.ALUNO;
@@ -214,7 +232,6 @@ export class ValidateCertificateUseCase {
       };
     }
 
-    // Não localizado em nenhum dos dois
     throw AppError.notFound('Documento ou certificado não encontrado ou inválido no sistema COPER 3.0.');
   }
 }

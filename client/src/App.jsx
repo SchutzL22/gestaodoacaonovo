@@ -98,11 +98,11 @@ export default function App() {
           toastOptions={{
             duration: 3500,
             style: {
-              background: '#06233B',
-              color: '#f0f4f8',
+              background: '#0B3B60',
+              color: '#FFFFFF',
               borderRadius: '12px',
-              border: '1px solid #1A5282',
-              boxShadow: '0 20px 25px -5px rgba(10, 58, 96, 0.4)',
+              border: '1px solid #38BDF8',
+              boxShadow: '0 16px 32px -8px rgba(11, 59, 96, 0.35)',
               fontFamily: "'Inter', sans-serif",
               fontSize: '0.88rem',
             },

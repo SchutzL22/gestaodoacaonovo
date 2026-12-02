@@ -1,15 +1,15 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import request from 'supertest';
 import app from '../src/presentation/app.js';
 import { prisma } from '../src/infrastructure/database/prisma.js';
-import { Role, DonationStatus, DocType, UserRole } from '../src/domain/enums/index.js';
+import { Role, DonationStatus, CampaignStatus, UserRole } from '../src/domain/enums/index.js';
 import { TokenService } from '../src/infrastructure/security/TokenService.js';
 
 describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.test.ts)', () => {
-  // Campanhas padrão do seed
-  const CAMP_ATIVA_ID   = 'c0a80123-0000-0000-0000-000000000101'; // Agasalho e Alimentos 2026
-  const CAMP_PASCOA_ID  = 'c0a80123-0000-0000-0000-000000000102'; // Páscoa 2026 (ENCERRADA)
-  const CAMP_NATAL_ID   = 'c0a80123-0000-0000-0000-000000000103'; // Natal 2026 (FUTURA)
+  // Campanhas temporárias com datas relativas ao momento do teste (100% determinístico)
+  let CAMP_ATIVA_ID = '';
+  let CAMP_PASCOA_ID = '';
+  let CAMP_NATAL_ID = '';
 
   let coperUser: any;
   let coperToken: string;
@@ -22,6 +22,42 @@ describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.t
   let profToken: string;
 
   beforeAll(async () => {
+    const now = Date.now();
+    const day = 24 * 60 * 60 * 1000;
+
+    const campAtiva = await prisma.campaign.create({
+      data: {
+        title: `Campanha Teste Ativa ${now}`,
+        description: 'Campanha ativa criada para teste automatizado.',
+        status: CampaignStatus.ACTIVE,
+        startDate: new Date(now - 10 * day),
+        endDate: new Date(now + 10 * day),
+      },
+    });
+    CAMP_ATIVA_ID = campAtiva.id;
+
+    const campEncerrada = await prisma.campaign.create({
+      data: {
+        title: `Campanha Teste Encerrada ${now}`,
+        description: 'Campanha encerrada criada para teste automatizado.',
+        status: CampaignStatus.CLOSED,
+        startDate: new Date(now - 30 * day),
+        endDate: new Date(now - 5 * day),
+      },
+    });
+    CAMP_PASCOA_ID = campEncerrada.id;
+
+    const campFutura = await prisma.campaign.create({
+      data: {
+        title: `Campanha Teste Futura ${now}`,
+        description: 'Campanha futura criada para teste automatizado.',
+        status: CampaignStatus.FUTURE,
+        startDate: new Date(now + 10 * day),
+        endDate: new Date(now + 30 * day),
+      },
+    });
+    CAMP_NATAL_ID = campFutura.id;
+
     // Buscar ou garantir usuários de teste no banco
     coperUser = await prisma.user.findFirst({ where: { role: UserRole.COPER } });
     coperToken = TokenService.generateAccessToken({
@@ -56,6 +92,14 @@ describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.t
       email: profUser.email,
       role: Role.PROFESSOR,
     });
+  });
+
+  afterAll(async () => {
+    const campIds = [CAMP_ATIVA_ID, CAMP_PASCOA_ID, CAMP_NATAL_ID].filter(Boolean);
+    if (campIds.length > 0) {
+      await prisma.donation.deleteMany({ where: { campaignId: { in: campIds } } });
+      await prisma.campaign.deleteMany({ where: { id: { in: campIds } } });
+    }
   });
 
   describe('1. Bloqueio de Doação em Campanhas FUTURA ou ENCERRADA', () => {
@@ -304,6 +348,39 @@ describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.t
         where: { id: alunoAtivo.id },
         data: { totalHoursEarned: saldoAntes },
       });
+    });
+
+    it('deve normalizar espaços e maiúsculas/minúsculas na validação pública de doações e cursos e retornar 404 para códigos inválidos', async () => {
+      // 1. Comprovante de doação de aluno com espaços e maiúsculas
+      const resAluno = await request(app).get(
+        '/api/public/validar?code=%20%20FMP-D001-LUCAS-AGASALHO-2026%20%20'
+      );
+      expect(resAluno.status).toBe(200);
+      expect(resAluno.body.data.isValid).toBe(true);
+
+      // 2. Comprovante de doação solidária civil
+      const resCivil = await request(app).get('/api/public/validar/TOK-CIVIL-001');
+      expect(resCivil.status).toBe(200);
+      expect(resCivil.body.data.isValid).toBe(true);
+      expect(resCivil.body.data.hoursCompleted).toBe(0);
+
+      // 3. Certificado de curso extracurricular em maiúsculas
+      const resCurso = await request(app).get('/api/public/validar/TOK-LUCAS-LIBRAS');
+      expect(resCurso.status).toBe(200);
+      expect(resCurso.body.data.isValid).toBe(true);
+      expect(resCurso.body.data.documentType).toBe('COURSE_CERTIFICATE');
+
+      // 4. Código inexistente -> 404
+      const resNaoEncontrado = await request(app).get('/api/public/validar/token-inexistente-9999');
+      expect(resNaoEncontrado.status).toBe(404);
+      expect(resNaoEncontrado.body.status).toBe('error');
+
+      // 5. Código malformado ou vazio -> 404 amigável sem erro 500
+      const resMalformado = await request(app).get('/api/public/validar/%3Cscript%3Ealert(1)%3C%2Fscript%3E');
+      expect(resMalformado.status).toBe(404);
+
+      const resVazio = await request(app).get('/api/public/validar?code=%20%20%20');
+      expect(resVazio.status).toBe(404);
     });
   });
 });

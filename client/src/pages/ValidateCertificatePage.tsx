@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import {
@@ -11,17 +11,20 @@ import {
   Calendar,
   Clock,
   User,
+  ArrowLeft,
   ArrowRight,
   ExternalLink,
-  Building2,
   Copy,
   Check,
   QrCode,
   Sparkles,
   Lock,
-  BarChart3,
   LogIn,
+  LayoutDashboard,
+  RotateCcw,
 } from 'lucide-react';
+import { useAuth } from '../context/useAuth';
+import { paginaInicial, perfil } from '../context/perfis';
 import fmpLogo from '../assets/fmplogo.png';
 import './ValidateCertificatePage.css';
 
@@ -59,51 +62,98 @@ interface CertificateData {
 }
 
 export default function ValidateCertificatePage() {
-  const [searchParams] = useSearchParams();
+  const { usuario } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
   const [hashInput, setHashInput] = useState('');
   const [loading, setLoading] = useState(false);
   const [certificate, setCertificate] = useState<CertificateData | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
 
-  // Auto-busca se vier via query param do QR Code (/validar?code=HASH)
-  useEffect(() => {
-    const code = searchParams.get('code') || searchParams.get('hash');
-    if (code) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const lastQueriedRef = useRef<string | null>(null);
+
+  const hasActiveSession = Boolean(usuario?.accessToken || usuario?.id);
+  const userRole = perfil(usuario);
+  const panelPath = hasActiveSession
+    ? userRole === 'CIVIL'
+      ? '/registrar-doacao'
+      : paginaInicial(usuario)
+    : '/login';
+
+  const handleValidate = useCallback(
+    async (codeToVerify?: string, syncUrl = false) => {
+      const raw = codeToVerify !== undefined ? codeToVerify : hashInput;
+      const code = raw.trim();
+
+      if (!code) {
+        setCertificate(null);
+        setError('Por favor, informe o código verificador (Hash) do documento para consultar.');
+        return;
+      }
+
+      lastQueriedRef.current = code.toLowerCase();
       setHashInput(code);
-      handleValidate(code);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+      if (syncUrl) {
+        setSearchParams({ code }, { replace: true });
+      }
 
-  const handleValidate = async (codeToVerify?: string) => {
-    const code = (codeToVerify || hashInput).trim();
-    if (!code) {
-      setError('Por favor, informe o código verificador (Hash) do documento.');
-      return;
-    }
+      setLoading(true);
+      setError(null);
+      setCertificate(null);
 
-    setLoading(true);
-    setError(null);
+      try {
+        const response = await axios.get(`/api/public/validar/${encodeURIComponent(code)}`);
+        if (response.data?.data) {
+          setCertificate(response.data.data);
+        } else {
+          throw new Error('Formato de resposta inesperado.');
+        }
+      } catch (err: any) {
+        if (err.response?.status === 404) {
+          setError(
+            err.response?.data?.message ||
+              'Documento não localizado. O código verificador informado é inválido ou não corresponde a nenhum registro oficial do Sistema COPER 3.0.'
+          );
+        } else if (err.response?.status === 400) {
+          setError(
+            err.response?.data?.message ||
+              'Este documento foi localizado, mas ainda não foi homologado pela coordenação COPER.'
+          );
+        } else {
+          setError(
+            err.response?.data?.message ||
+              'Falha ao consultar a autenticidade do documento. Tente novamente em instantes.'
+          );
+        }
+      } finally {
+        setLoading(false);
+      }
+    },
+    [hashInput, setSearchParams]
+  );
+
+  // Leitura automática ao abrir ou navegar para /validar?code=XYZ (QR Code do PDF)
+  useEffect(() => {
+    const rawParam = searchParams.get('code') || searchParams.get('hash');
+    const urlCode = rawParam ? rawParam.trim() : '';
+
+    if (urlCode) {
+      if (lastQueriedRef.current !== urlCode.toLowerCase()) {
+        setHashInput(urlCode);
+        handleValidate(urlCode, false);
+      }
+    }
+  }, [searchParams, handleValidate]);
+
+  const handleReset = () => {
+    lastQueriedRef.current = null;
+    setHashInput('');
     setCertificate(null);
-
-    try {
-      const response = await axios.get(`/api/public/validar/${encodeURIComponent(code)}`);
-      if (response.data?.data) {
-        setCertificate(response.data.data);
-      } else {
-        throw new Error('Formato de resposta inesperado.');
-      }
-    } catch (err: any) {
-      console.error('Erro na validação do certificado:', err);
-      if (err.response?.status === 404) {
-        setError('Documento não localizado. O código verificador informado não corresponde a nenhum registro oficial do Sistema COPER 3.0.');
-      } else {
-        setError(err.response?.data?.message || 'Falha ao consultar a autenticidade do documento. Tente novamente mais tarde.');
-      }
-    } finally {
-      setLoading(false);
-    }
+    setError(null);
+    setCopied(false);
+    setSearchParams({}, { replace: true });
+    setTimeout(() => inputRef.current?.focus(), 0);
   };
 
   const copyToClipboard = (text: string) => {
@@ -125,40 +175,26 @@ export default function ValidateCertificatePage() {
 
   return (
     <div className="validate-page">
-      {/* Background ambient glows */}
-      <div className="validate-bg-glow vglow-top-right" />
-      <div className="validate-bg-glow vglow-bottom-left" />
-
-      {/* ── HEADER INSTITUCIONAL ──────────────────────────── */}
+      {/* ── HEADER INSTITUCIONAL (SEMPRE VISÍVEL ANTES E DEPOIS DA CONSULTA) ── */}
       <header className="validate-header">
         <div className="validate-header-inner">
-          {/* Brand */}
-          <Link to="/" className="validate-brand">
+          <Link to="/" className="validate-brand" title="Voltar para a Página Inicial">
             <img src={fmpLogo} alt="Logo FMP" className="validate-brand-logo" />
             <div className="validate-brand-texts">
-              <span className="validate-brand-title">COPER 3.0</span>
+              <span className="validate-brand-title">COPER - FMP</span>
               <span className="validate-brand-sub">Portal de Autenticidade de Documentos</span>
             </div>
           </Link>
 
-          {/* Nav direita */}
-          <nav className="validate-header-nav">
-            <div className="validate-header-badge" style={{ display: 'none' } as React.CSSProperties}>
-              <Building2 size={13} />
-              <span>FMP • Palhoça</span>
-            </div>
-            <Link to="/impacto-social" className="validate-header-link" style={{ display: 'none' } as React.CSSProperties}>
-              <BarChart3 size={14} />
-              <span>Impacto Social</span>
+          <nav className="validate-header-nav" aria-label="Navegação da validação">
+            <Link to="/" className="btn-header-back">
+              <ArrowLeft size={15} />
+              <span>Voltar para o Início</span>
             </Link>
-            {/* Badge institution */}
-            <div className="validate-header-badge">
-              <Building2 size={13} />
-              <span>FMP • Palhoça</span>
-            </div>
-            <Link to="/login" className="btn-header-login">
-              <LogIn size={14} />
-              <span>Acessar</span>
+
+            <Link to={panelPath} className="btn-header-login">
+              {hasActiveSession ? <LayoutDashboard size={15} /> : <LogIn size={15} />}
+              <span>{hasActiveSession ? 'Ir para meu Painel' : 'Acessar Portal'}</span>
             </Link>
           </nav>
         </div>
@@ -166,7 +202,6 @@ export default function ValidateCertificatePage() {
 
       {/* ── CONTEÚDO PRINCIPAL ────────────────────────────── */}
       <main className="validate-main">
-
         {/* Hero */}
         <div className="validate-hero">
           <div className="validate-hero-badge">
@@ -187,7 +222,7 @@ export default function ValidateCertificatePage() {
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              handleValidate();
+              handleValidate(hashInput, true);
             }}
             className="validate-search-form"
           >
@@ -196,15 +231,17 @@ export default function ValidateCertificatePage() {
                 <Search size={16} />
               </span>
               <input
+                ref={inputRef}
                 id="hash-input"
                 type="text"
                 className="validate-input"
                 value={hashInput}
                 onChange={(e) => setHashInput(e.target.value)}
-                placeholder="Insira o código verificador (UUID / Hash)..."
+                placeholder="Cole ou digite o código verificador (UUID / Hash)..."
                 autoComplete="off"
               />
             </div>
+
             <button
               type="submit"
               className="btn-validate"
@@ -222,67 +259,65 @@ export default function ValidateCertificatePage() {
                 </>
               )}
             </button>
+
+            {(certificate || error || hashInput.trim()) && (
+              <button
+                type="button"
+                onClick={handleReset}
+                className="btn-clear-search"
+                title="Limpar busca e iniciar nova consulta"
+              >
+                <RotateCcw size={15} />
+                <span>Nova Consulta / Limpar</span>
+              </button>
+            )}
           </form>
 
           {/* Atalhos para testes rápidos */}
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', flexWrap: 'wrap', fontSize: '0.82rem', color: '#94a3b8' }}>
-            <span>Códigos de teste rápido:</span>
+          <div className="validate-shortcuts-row">
+            <span>Exemplos para conferência:</span>
             <button
               type="button"
-              onClick={() => {
-                setHashInput('tok-luc-001');
-                handleValidate('tok-luc-001');
-              }}
-              style={{
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: '#38bdf8',
-                borderRadius: '6px',
-                padding: '4px 10px',
-                cursor: 'pointer',
-                fontFamily: 'monospace',
-                fontSize: '0.8rem',
-              }}
+              onClick={() => handleValidate('fmp-d001-lucas-agasalho-2026', true)}
+              className="validate-shortcut-chip"
             >
-              tok-luc-001
+              fmp-d001-lucas-agasalho-2026 (Doação Aluno)
             </button>
             <button
               type="button"
-              onClick={() => {
-                setHashInput('tok-edu-001');
-                handleValidate('tok-edu-001');
-              }}
-              style={{
-                background: 'rgba(255,255,255,0.06)',
-                border: '1px solid rgba(255,255,255,0.15)',
-                color: '#38bdf8',
-                borderRadius: '6px',
-                padding: '4px 10px',
-                cursor: 'pointer',
-                fontFamily: 'monospace',
-                fontSize: '0.8rem',
-              }}
+              onClick={() => handleValidate('tok-civil-001', true)}
+              className="validate-shortcut-chip"
             >
-              tok-edu-001
+              tok-civil-001 (Doação Civil)
+            </button>
+            <button
+              type="button"
+              onClick={() => handleValidate('tok-lucas-libras', true)}
+              className="validate-shortcut-chip"
+            >
+              tok-lucas-libras (Curso Libras)
             </button>
           </div>
         </div>
 
         {/* Feedback de Erro */}
         {error && (
-          <div className="validate-error">
+          <div className="validate-error" role="alert">
             <XCircle size={20} />
-            <div>
+            <div style={{ flex: 1 }}>
               <h4>Documento Não Validado</h4>
               <p>{error}</p>
             </div>
+            <button type="button" onClick={handleReset} className="btn-error-retry">
+              <RotateCcw size={14} />
+              <span>Nova Consulta / Limpar</span>
+            </button>
           </div>
         )}
 
         {/* ── RESULTADO DA VALIDAÇÃO ─────────────────────── */}
         {certificate && (
           <div className="validate-result-card">
-            {/* Faixa topo decorativa */}
             <div className="validate-result-topbar" />
 
             {/* Cabeçalho do resultado */}
@@ -299,7 +334,7 @@ export default function ValidateCertificatePage() {
 
               <div className="validate-authentic-badge">
                 <Lock size={13} />
-                <span>Autenticidade Garantida — Em conformidade com o regimento</span>
+                <span>Autenticidade Garantida — FMP</span>
               </div>
             </div>
 
@@ -327,7 +362,7 @@ export default function ValidateCertificatePage() {
                 )}
               </div>
 
-              {/* Horas Complementares (Apenas para Alunos ou Cursos Extracurriculares) */}
+              {/* Horas Complementares */}
               {(certificate.isStudent || certificate.documentType === 'COURSE_CERTIFICATE' || certificate.hoursCompleted > 0) ? (
                 <div className="validate-field">
                   <div className="validate-field-label">
@@ -361,12 +396,12 @@ export default function ValidateCertificatePage() {
                 </div>
                 <p className="validate-field-value">{formatDate(certificate.issuedAt)}</p>
                 <p className="validate-field-sub" style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-                  <Sparkles size={11} style={{ color: '#0A3A60' }} />
+                  <Sparkles size={11} style={{ color: '#0B3B60' }} />
                   Chancela digital oficial FMP
                 </p>
               </div>
 
-              {/* Responsável pela Validação se houver */}
+              {/* Responsável pela Validação */}
               {certificate.details?.validatedByName && (
                 <div className="validate-field">
                   <div className="validate-field-label">
@@ -410,15 +445,16 @@ export default function ValidateCertificatePage() {
                         <span
                           key={idx}
                           style={{
-                            background: 'rgba(255,255,255,0.06)',
-                            border: '1px solid rgba(255,255,255,0.12)',
+                            background: '#FFFFFF',
+                            border: '1px solid #E2E8F0',
                             padding: '4px 10px',
                             borderRadius: '6px',
                             fontSize: '0.82rem',
-                            color: '#e2e8f0',
+                            color: '#0F172A',
                           }}
                         >
-                          <strong>{it.quantity} {it.unit || 'un.'}</strong> — {it.description} <span style={{ opacity: 0.7 }}>({it.category || 'Geral'})</span>
+                          <strong>{it.quantity} {it.unit || 'un.'}</strong> — {it.description}{' '}
+                          <span style={{ color: '#475569' }}>({it.category || 'Geral'})</span>
                         </span>
                       ))}
                     </div>
@@ -432,7 +468,7 @@ export default function ValidateCertificatePage() {
               )}
             </div>
 
-            {/* Hash e botão PDF */}
+            {/* Hash e ações */}
             <div className="validate-hash-area">
               <div className="validate-hash-info">
                 <span className="validate-hash-label">Código Verificador Oficial (Hash)</span>
@@ -450,6 +486,15 @@ export default function ValidateCertificatePage() {
               </div>
 
               <div className="validate-btn-row">
+                <button
+                  type="button"
+                  onClick={handleReset}
+                  className="btn-reset-result"
+                >
+                  <RotateCcw size={14} />
+                  <span>Nova Consulta / Limpar</span>
+                </button>
+
                 <a
                   href={`/api/v1/certificates/${certificate.authHash}/pdf`}
                   target="_blank"
@@ -480,7 +525,6 @@ export default function ValidateCertificatePage() {
               </p>
             </div>
 
-            {/* Passos */}
             <div className="validate-steps">
               <div className="validate-step-card">
                 <div className="validate-step-num">1</div>
@@ -511,7 +555,7 @@ export default function ValidateCertificatePage() {
       {/* ── FOOTER INSTITUCIONAL ──────────────────────────── */}
       <footer className="validate-footer">
         <p>
-          © 2026 <strong>Sistema COPER 3.0</strong> • Faculdade Municipal de Palhoça (FMP) •
+          © 2026 <strong>COPER - FMP</strong> • Faculdade Municipal de Palhoça •
           Verificação Criptográfica de Documentos Oficiais.
         </p>
       </footer>

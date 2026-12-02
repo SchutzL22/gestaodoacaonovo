@@ -12,7 +12,12 @@ export class CertificateController {
 
   validate = async (req: AuthenticatedRequest, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const hash = (req.params.hash || req.query.code) as string;
+      const rawHash = req.params.hash ?? req.query.code ?? req.query.hash;
+      const hash = Array.isArray(rawHash)
+        ? String(rawHash[0] ?? '')
+        : typeof rawHash === 'string'
+        ? rawHash
+        : '';
       const result = await this.certificateService.validatePublicHash(hash);
       res.status(200).json({
         status: 'success',

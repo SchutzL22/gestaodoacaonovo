@@ -33,8 +33,8 @@ import { getSessao } from '../services/api';
 import fmpLogo from '../assets/fmplogo.png';
 import './SocialImpactDashboard.css';
 
-// Paleta de visualização de dados — tons de azul FMP e complementares
-const CATEGORY_COLORS = ['#0A3A60', '#1A5282', '#2196F3', '#27AE60', '#F2994A'];
+// Paleta institucional FMP para visualização de dados
+const CATEGORY_COLORS = ['#0B3B60', '#1D4ED8', '#2563EB', '#38BDF8', '#166534'];
 
 interface CampaignItem {
   id: string;
@@ -160,16 +160,17 @@ export default function SocialImpactDashboard({ embedded = false }: { embedded?:
 
     if (!token) {
       toast.error('Autenticação necessária: Faça login como Empresário ou COPER para emitir o relatório institucional.');
-      window.print();
       return;
     }
 
     setIsExporting(true);
     try {
       const startDate = `${selectedYear}-01-01`;
-      const isCurrentYear = String(new Date().getFullYear()) === selectedYear;
+      const now = new Date();
+      const isCurrentYear = String(now.getFullYear()) === selectedYear;
+      const localToday = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const endDate = isCurrentYear
-        ? new Date().toISOString().slice(0, 10)
+        ? localToday
         : `${selectedYear}-12-31`;
 
       const params = new URLSearchParams({
@@ -209,12 +210,12 @@ export default function SocialImpactDashboard({ embedded = false }: { embedded?:
   };
 
   const tooltipStyle = {
-    backgroundColor: '#ffffff',
-    borderColor: '#e2e8f0',
+    backgroundColor: '#FFFFFF',
+    borderColor: '#E2E8F0',
     borderRadius: '10px',
-    color: '#1a2332',
+    color: '#0F172A',
     fontSize: '12px',
-    boxShadow: '0 4px 16px rgba(0,0,0,0.10)',
+    boxShadow: '0 4px 16px rgba(11, 59, 96, 0.12)',
   };
 
   if (embedded) {
@@ -462,7 +463,7 @@ function SocialImpactContent({
                   className="sid-legend-dot"
                   style={{ backgroundColor: CATEGORY_COLORS[idx % CATEGORY_COLORS.length] }}
                 />
-                <span style={{ color: '#64748b', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
+                <span style={{ color: '#475569', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
                   {item.name}
                 </span>
                 <span className="sid-legend-pct">{item.pct}</span>
@@ -481,24 +482,24 @@ function SocialImpactContent({
               <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                 <defs>
                   <linearGradient id="itensGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#0A3A60" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#0A3A60" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#0B3B60" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#0B3B60" stopOpacity={0.0} />
                   </linearGradient>
                   <linearGradient id="horasGrad" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="5%" stopColor="#2196F3" stopOpacity={0.25} />
-                    <stop offset="95%" stopColor="#2196F3" stopOpacity={0.0} />
+                    <stop offset="5%" stopColor="#2563EB" stopOpacity={0.25} />
+                    <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
                   </linearGradient>
                 </defs>
-                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#f1f5f9" />
-                <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
-                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#94a3b8' }} />
+                <CartesianGrid strokeDasharray="3 3" vertical={false} stroke="#E2E8F0" />
+                <XAxis dataKey="mes" tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#475569' }} />
+                <YAxis tickLine={false} axisLine={false} tick={{ fontSize: 11, fill: '#475569' }} />
                 <Tooltip contentStyle={tooltipStyle} />
                 <Area
                   type="monotone"
                   dataKey="itens"
                   name="Itens Arrecadados"
-                  stroke="#0A3A60"
-                  strokeWidth={2}
+                  stroke="#0B3B60"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#itensGrad)"
                 />
@@ -506,8 +507,8 @@ function SocialImpactContent({
                   type="monotone"
                   dataKey="horas"
                   name="Horas Concedidas"
-                  stroke="#2196F3"
-                  strokeWidth={2}
+                  stroke="#2563EB"
+                  strokeWidth={2.5}
                   fillOpacity={1}
                   fill="url(#horasGrad)"
                 />
@@ -518,11 +519,11 @@ function SocialImpactContent({
           <div className="sid-chart-footer">
             <div className="sid-chart-legend-row">
               <div className="sid-chart-legend-item">
-                <div className="sid-chart-legend-line" style={{ background: '#0A3A60' }} />
+                <div className="sid-chart-legend-line" style={{ background: '#0B3B60' }} />
                 <span>Itens Físicos</span>
               </div>
               <div className="sid-chart-legend-item">
-                <div className="sid-chart-legend-line" style={{ background: '#2196F3' }} />
+                <div className="sid-chart-legend-line" style={{ background: '#2563EB' }} />
                 <span>Horas Concedidas</span>
               </div>
             </div>
@@ -567,7 +568,7 @@ function SocialImpactContent({
                 <tr key={c.id}>
                   <td className="sid-td-title">{c.title}</td>
                   <td>{c.categoria}</td>
-                  <td style={{ color: '#64748b' }}>{c.meta}</td>
+                  <td style={{ color: '#475569' }}>{c.meta}</td>
                   <td className="sid-td-value">{c.arrecadado}</td>
                   <td>
                     <span className={`sid-badge ${c.status === 'CONCLUÍDA' ? 'done' : 'active'}`}>
@@ -575,7 +576,7 @@ function SocialImpactContent({
                     </span>
                   </td>
                   <td>{c.impacto}</td>
-                  <td style={{ color: '#64748b', fontFamily: 'monospace', fontSize: '0.75rem' }}>{c.data}</td>
+                  <td style={{ color: '#475569', fontFamily: 'monospace', fontSize: '0.75rem' }}>{c.data}</td>
                 </tr>
               ))}
             </tbody>

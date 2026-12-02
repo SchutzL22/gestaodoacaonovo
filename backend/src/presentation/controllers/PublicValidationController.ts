@@ -9,7 +9,12 @@ export class PublicValidationController {
 
   validateDocument = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const code = (req.query.code as string) || (req.params.code as string);
+      const rawCode = req.query.code ?? req.query.hash ?? req.params.code;
+      const code = Array.isArray(rawCode)
+        ? String(rawCode[0] ?? '')
+        : typeof rawCode === 'string'
+        ? rawCode
+        : '';
       const result = await this.validateUseCase.execute(code);
 
       res.status(200).json({

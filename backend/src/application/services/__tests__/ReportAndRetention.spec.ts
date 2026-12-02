@@ -40,6 +40,18 @@ describe('Módulo de Relatórios e Retenção LGPD (Sistema COPER 3.0)', () => {
         /RN10.*mais de 1 ano/i
       );
     });
+
+    it('deve incluir o dia inteiro ao interpretar endDate YYYY-MM-DD (evita excluir doações do mesmo dia)', () => {
+      const { parsedStart, parsedEnd } = parsePeriod('2026-12-01', '2026-12-02');
+      expect(parsedStart.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+      expect(parsedEnd.toISOString()).toBe('2026-12-02T23:59:59.999Z');
+    });
+
+    it('deve rejeitar período invertido (data inicial posterior à data final)', () => {
+      const end = new Date();
+      const start = new Date(end.getTime() + 2 * 24 * 60 * 60 * 1000);
+      expect(() => validatePeriod(start, end)).toThrow(/posterior/i);
+    });
   });
 
   describe('Validação de Parâmetros de Filtro (reportFilterSchema com campaignId)', () => {

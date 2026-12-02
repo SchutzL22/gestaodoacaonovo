@@ -42,8 +42,8 @@ import { useAuth } from '../context/useAuth';
 import { registrarDoacaoAnonima } from '../services/api';
 import './LandingPage.css';
 
-// Cores temáticas para os gráficos em Dark Mode
-const CATEGORY_COLORS = ['#38bdf8', '#818cf8', '#a855f7', '#34d399', '#fbbf24'];
+// Cores institucionais FMP para os gráficos
+const CATEGORY_COLORS = ['#0B3B60', '#1D4ED8', '#2563EB', '#38BDF8', '#166534'];
 
 export default function LandingPage() {
   const { usuario } = useAuth();
@@ -208,7 +208,7 @@ export default function LandingPage() {
   };
 
   return (
-    <div className="landing-page dark-coper" id="inicio">
+    <div className="landing-page" id="inicio">
       {/* Background Glows com acentos ciano e neon */}
       <div className="landing-bg-glow glow-top-left" />
       <div className="landing-bg-glow glow-center-right" />
@@ -254,7 +254,7 @@ export default function LandingPage() {
       {/* ── 2. HERO SECTION ───────────────────────────────────── */}
       <section className="landing-hero">
         <div className="hero-pill">
-          <Sparkles size={16} className="text-cyan-400" />
+          <Sparkles size={16} />
           <span>Ecossistema Acadêmico & Transparência Social • FMP</span>
         </div>
 
@@ -307,7 +307,7 @@ export default function LandingPage() {
           </div>
 
           <div className="hero-badge-item">
-            <div className="badge-icon icon-purple">
+            <div className="badge-icon icon-blue">
               <QrCode size={22} />
             </div>
             <div className="badge-info">
@@ -317,7 +317,7 @@ export default function LandingPage() {
           </div>
 
           <div className="hero-badge-item">
-            <div className="badge-icon icon-green">
+            <div className="badge-icon icon-cyan">
               <Award size={22} />
             </div>
             <div className="badge-info">
@@ -327,7 +327,7 @@ export default function LandingPage() {
           </div>
 
           <div className="hero-badge-item">
-            <div className="badge-icon icon-amber">
+            <div className="badge-icon icon-blue">
               <Building2 size={22} />
             </div>
             <div className="badge-info">
@@ -352,9 +352,9 @@ export default function LandingPage() {
 
         {/* KPIs Grid */}
         <div className="kpi-cards-grid">
-          <div className="kpi-card" style={{ '--kpi-accent': '#38bdf8' }}>
+          <div className="kpi-card" style={{ '--kpi-accent': '#0B3B60' }}>
             <div className="kpi-header">
-              <div className="kpi-icon icon-cyan">
+              <div className="kpi-icon icon-navy">
                 <Package size={24} />
               </div>
               <span className="kpi-trend">+18.5% este mês</span>
@@ -364,9 +364,9 @@ export default function LandingPage() {
             <div className="kpi-subtext">Alimentos, agasalhos, livros e kits prioritários</div>
           </div>
 
-          <div className="kpi-card" style={{ '--kpi-accent': '#34d399' }}>
+          <div className="kpi-card" style={{ '--kpi-accent': '#1D4ED8' }}>
             <div className="kpi-header">
-              <div className="kpi-icon icon-green">
+              <div className="kpi-icon icon-secondary">
                 <HeartHandshake size={24} />
               </div>
               <span className="kpi-trend">Famílias Assistidas</span>
@@ -376,9 +376,9 @@ export default function LandingPage() {
             <div className="kpi-subtext">Estimativa de uma família a cada 24 itens homologados</div>
           </div>
 
-          <div className="kpi-card" style={{ '--kpi-accent': '#a855f7' }}>
+          <div className="kpi-card" style={{ '--kpi-accent': '#2563EB' }}>
             <div className="kpi-header">
-              <div className="kpi-icon icon-purple">
+              <div className="kpi-icon icon-green">
                 <Users size={24} />
               </div>
               <span className="kpi-trend">Engajamento Universitário</span>
@@ -388,7 +388,7 @@ export default function LandingPage() {
             <div className="kpi-subtext">Alunos vinculados com e-mail @aluno.fmpsc.edu.br</div>
           </div>
 
-          <div className="kpi-card" style={{ '--kpi-accent': '#fbbf24' }}>
+          <div className="kpi-card" style={{ '--kpi-accent': '#0B3B60' }}>
             <div className="kpi-header">
               <div className="kpi-icon icon-amber">
                 <Award size={24} />
@@ -429,10 +429,11 @@ export default function LandingPage() {
                   </Pie>
                   <Tooltip
                     contentStyle={{
-                      background: '#0c1a2e',
-                      border: '1px solid #1e3a5f',
-                      borderRadius: '8px',
-                      color: '#f8fafc'
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '10px',
+                      color: '#0F172A',
+                      boxShadow: '0 4px 16px rgba(11, 59, 96, 0.12)'
                     }}
                   />
                 </PieChart>
@@ -461,27 +462,28 @@ export default function LandingPage() {
                 <AreaChart data={monthlyData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                   <defs>
                     <linearGradient id="colorItensDark" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#38bdf8" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#0B3B60" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#0B3B60" stopOpacity={0.0} />
                     </linearGradient>
                     <linearGradient id="colorHorasDark" x1="0" y1="0" x2="0" y2="1">
-                      <stop offset="5%" stopColor="#a855f7" stopOpacity={0.6} />
-                      <stop offset="95%" stopColor="#a855f7" stopOpacity={0.0} />
+                      <stop offset="5%" stopColor="#2563EB" stopOpacity={0.28} />
+                      <stop offset="95%" stopColor="#2563EB" stopOpacity={0.0} />
                     </linearGradient>
                   </defs>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#132742" />
-                  <XAxis dataKey="mes" stroke="#64748b" fontSize={12} />
-                  <YAxis stroke="#64748b" fontSize={12} />
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="mes" stroke="#475569" fontSize={12} />
+                  <YAxis stroke="#475569" fontSize={12} />
                   <Tooltip
                     contentStyle={{
-                      background: '#0c1a2e',
-                      border: '1px solid #1e3a5f',
-                      borderRadius: '8px',
-                      color: '#f8fafc'
+                      background: '#FFFFFF',
+                      border: '1px solid #E2E8F0',
+                      borderRadius: '10px',
+                      color: '#0F172A',
+                      boxShadow: '0 4px 16px rgba(11, 59, 96, 0.12)'
                     }}
                   />
-                  <Area type="monotone" dataKey="itens" stroke="#38bdf8" fillOpacity={1} fill="url(#colorItensDark)" name="Itens Doados" />
-                  <Area type="monotone" dataKey="horas" stroke="#a855f7" fillOpacity={1} fill="url(#colorHorasDark)" name="Horas Concedidas" />
+                  <Area type="monotone" dataKey="itens" stroke="#0B3B60" strokeWidth={2.5} fillOpacity={1} fill="url(#colorItensDark)" name="Itens Doados" />
+                  <Area type="monotone" dataKey="horas" stroke="#2563EB" strokeWidth={2.5} fillOpacity={1} fill="url(#colorHorasDark)" name="Horas Concedidas" />
                 </AreaChart>
               </ResponsiveContainer>
             </div>
@@ -528,9 +530,9 @@ export default function LandingPage() {
                   <div className="project-top">
                     <span className="project-category">Campanha Universitária</span>
                     {c.status === 'FUTURE' || c.status === 'Futura' ? (
-                      <span className="project-status" style={{ background: 'rgba(59, 130, 246, 0.2)', color: '#60a5fa', border: '1px solid rgba(59, 130, 246, 0.3)' }}>Futura</span>
+                      <span className="project-status status-future">Futura</span>
                     ) : c.status === 'CLOSED' || c.status === 'Encerrada' ? (
-                      <span className="project-status" style={{ background: 'rgba(100, 116, 139, 0.2)', color: '#94a3b8', border: '1px solid rgba(100, 116, 139, 0.3)' }}>Encerrada</span>
+                      <span className="project-status status-closed">Encerrada</span>
                     ) : c.isUrgent ? (
                       <span className="project-status status-urgent">Ativa • Urgente</span>
                     ) : (
@@ -571,7 +573,7 @@ export default function LandingPage() {
                         className="progress-bar-fill"
                         style={{
                           width: `${pct}%`,
-                          background: pct >= 100 ? 'linear-gradient(90deg, #10b981, #38bdf8)' : 'linear-gradient(90deg, #38bdf8, #818cf8)'
+                          background: pct >= 100 ? '#166534' : '#0B3B60'
                         }}
                       />
                     </div>
@@ -584,7 +586,6 @@ export default function LandingPage() {
                       type="button"
                       disabled
                       className="btn-card-donate"
-                      style={{ opacity: 0.6, cursor: 'not-allowed', background: 'rgba(59, 130, 246, 0.2)', color: '#93c5fd' }}
                     >
                       <HeartHandshake size={16} />
                       <span>Inicia em Breve</span>
@@ -594,7 +595,6 @@ export default function LandingPage() {
                       type="button"
                       disabled
                       className="btn-card-donate"
-                      style={{ opacity: 0.5, cursor: 'not-allowed', background: 'rgba(100, 116, 139, 0.2)', color: '#94a3b8' }}
                     >
                       <HeartHandshake size={16} />
                       <span>Campanha Encerrada</span>
@@ -673,13 +673,13 @@ export default function LandingPage() {
                           className="progress-bar-fill"
                           style={{
                             width: `${Math.min(100, Math.round((enrolled / cap) * 100))}%`,
-                            background: isFull ? 'linear-gradient(90deg, #f59e0b, #ef4444)' : 'linear-gradient(90deg, #38bdf8, #818cf8)'
+                            background: isFull ? '#92400E' : '#0B3B60'
                           }}
                         />
                       </div>
                       {turma.schedule && (
-                        <p className="text-[11px] text-slate-400 mt-2 flex items-center gap-1.5">
-                          <Clock size={13} className="text-cyan-400" />
+                        <p className="text-[11px] text-[#475569] mt-2 flex items-center gap-1.5">
+                          <Clock size={13} className="text-[#1D4ED8]" />
                           <span>{turma.schedule}</span>
                         </p>
                       )}
@@ -748,21 +748,21 @@ export default function LandingPage() {
               type="button"
               className="shortcut-chip"
               onClick={() => {
-                setQuickHash('tok-luc-001');
-                handleQuickValidate('tok-luc-001');
+                setQuickHash('fmp-d001-lucas-agasalho-2026');
+                handleQuickValidate('fmp-d001-lucas-agasalho-2026');
               }}
             >
-              tok-luc-001 (Doação Aluno)
+              fmp-d001-lucas-agasalho-2026 (Doação Aluno)
             </button>
             <button
               type="button"
               className="shortcut-chip"
               onClick={() => {
-                setQuickHash('tok-edu-001');
-                handleQuickValidate('tok-edu-001');
+                setQuickHash('tok-lucas-libras');
+                handleQuickValidate('tok-lucas-libras');
               }}
             >
-              tok-edu-001 (Doação Docente)
+              tok-lucas-libras (Curso Libras)
             </button>
             <Link to="/validar" className="shortcut-chip link-chip">
               <ExternalLink size={13} />
@@ -774,7 +774,7 @@ export default function LandingPage() {
           {valResult && (
             <div className="validation-result-box result-valid">
               <div className="result-header">
-                <CheckCircle2 size={24} className="text-emerald-400" />
+                <CheckCircle2 size={24} className="text-[#166534]" />
                 <h4>DOCUMENTO OFICIAL AUTÊNTICO E HOMOLOGADO</h4>
               </div>
 
@@ -790,9 +790,9 @@ export default function LandingPage() {
                 <div>
                   <span className="detail-label">HORAS ACADÊMICAS:</span>
                   {valResult.hoursEarned || valResult.hoursCompleted ? (
-                    <strong className="text-cyan-400">+{valResult.hoursEarned ?? valResult.hoursCompleted}h concedidas</strong>
+                    <strong className="text-[#0B3B60]">+{valResult.hoursEarned ?? valResult.hoursCompleted}h concedidas</strong>
                   ) : (
-                    <span className="text-slate-400">Doação Solidária (Sem Horas)</span>
+                    <span className="text-[#475569]">Doação Solidária (Sem Horas)</span>
                   )}
                 </div>
                 <div>
@@ -826,8 +826,8 @@ export default function LandingPage() {
           {valError && (
             <div className="validation-result-box result-invalid">
               <div className="result-header">
-                <AlertCircle size={22} className="text-rose-400" />
-                <span className="text-rose-200 font-semibold">{valError}</span>
+                <AlertCircle size={22} className="text-[#991B1B]" />
+                <span className="text-[#991B1B] font-semibold">{valError}</span>
               </div>
             </div>
           )}
@@ -907,7 +907,7 @@ export default function LandingPage() {
               <div>
                 <div className="modal-header">
                   <div className="modal-icon-badge">
-                    <HeartHandshake size={24} className="text-emerald-400" />
+                    <HeartHandshake size={24} />
                   </div>
                   <div>
                     <h3 className="modal-title">Doação Solidária Comunitária</h3>
@@ -919,7 +919,7 @@ export default function LandingPage() {
 
                 {donateError && (
                   <div className="modal-error-box">
-                    <AlertCircle size={18} className="text-rose-400 shrink-0" />
+                    <AlertCircle size={18} className="text-[#991B1B] shrink-0" />
                     <span>{donateError}</span>
                   </div>
                 )}
@@ -1069,7 +1069,7 @@ export default function LandingPage() {
             ) : (
               <div className="modal-success-box">
                 <div className="success-icon-badge">
-                  <CheckCircle2 size={44} className="text-emerald-400" />
+                  <CheckCircle2 size={40} className="text-[#166534]" />
                 </div>
                 <h3 className="success-title">Doação Pré-Cadastrada com Sucesso!</h3>
                 <p className="success-message">

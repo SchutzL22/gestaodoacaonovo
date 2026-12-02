@@ -9,7 +9,12 @@ class PublicValidationController {
     validateUseCase = new ValidateCertificateUseCase_js_1.ValidateCertificateUseCase();
     validateDocument = async (req, res, next) => {
         try {
-            const code = req.query.code || req.params.code;
+            const rawCode = req.query.code ?? req.query.hash ?? req.params.code;
+            const code = Array.isArray(rawCode)
+                ? String(rawCode[0] ?? '')
+                : typeof rawCode === 'string'
+                    ? rawCode
+                    : '';
             const result = await this.validateUseCase.execute(code);
             res.status(200).json({
                 status: 'success',

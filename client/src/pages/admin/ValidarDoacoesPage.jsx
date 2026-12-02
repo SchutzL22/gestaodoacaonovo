@@ -42,7 +42,12 @@ export default function ValidarDoacoesPage() {
         setPaginas(totalPages);
         setDoacoes(doacoes);
       })
-      .catch(() => { if (!controller.signal.aborted) setErro(true); });
+      .catch(() => {
+        if (!controller.signal.aborted) {
+          setLoading(false);
+          setErro(true);
+        }
+      });
     return () => controller.abort();
   }, [pagina, revisao]);
 
@@ -70,7 +75,9 @@ export default function ValidarDoacoesPage() {
       await validarDoacao(id, status, motivoReprovacao);
       recarregar();
       toast.success(`Doação ${status === 'APROVADA' ? 'aprovada' : 'reprovada'}!`);
-    } catch (err) { toast.error(err?.response?.data?.message || 'Erro ao validar.'); } finally { setSalvando(false); }
+    } catch (err) {
+      toast.error(err?.response?.data?.details?.[0]?.message || err?.response?.data?.message || err?.response?.data?.erro || 'Erro ao validar.');
+    } finally { setSalvando(false); }
   }
 
   async function baixarFoto(doacao) {
@@ -148,7 +155,7 @@ export default function ValidarDoacoesPage() {
                       <div key={item.id}>{item.quantity} {item.unit} · {item.description}</div>
                     )) : <div>{d.quantidade} × {d.item}</div>}
                     {d.evidenceUrl?.startsWith(`/api/donations/${d.id}/evidence.`) &&
-                      <button type="button" onClick={() => baixarFoto(d)}>Baixar foto</button>}
+                      <button type="button" className="btn-secondary" style={{ fontSize: '0.76rem', padding: '0.25rem 0.6rem', marginTop: '0.35rem' }} onClick={() => baixarFoto(d)}>Baixar foto</button>}
                   </td>
                   <td><StatusBadge status={d.status} /></td>
                   <td>
@@ -175,10 +182,10 @@ export default function ValidarDoacoesPage() {
               ))}
             </tbody>
           </table>
-          {paginas > 1 && <nav aria-label="Páginas de doações" className="flex items-center justify-center gap-4 p-4">
-            <button disabled={salvando || pagina === 1} onClick={() => mudarPagina(pagina - 1)}>Anterior</button>
-            <span>Página {pagina} de {paginas}</span>
-            <button disabled={salvando || pagina >= paginas} onClick={() => mudarPagina(pagina + 1)}>Próxima</button>
+          {paginas > 1 && <nav aria-label="Páginas de doações" className="flex items-center justify-center gap-4 p-4 border-t border-[#E2E8F0]">
+            <button className="btn-secondary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.8rem' }} disabled={salvando || pagina === 1} onClick={() => mudarPagina(pagina - 1)}>Anterior</button>
+            <span className="text-sm font-semibold text-[#0F172A]">Página {pagina} de {paginas}</span>
+            <button className="btn-secondary" style={{ padding: '0.35rem 0.85rem', fontSize: '0.8rem' }} disabled={salvando || pagina >= paginas} onClick={() => mudarPagina(pagina + 1)}>Próxima</button>
           </nav>}
         </div>
       )}

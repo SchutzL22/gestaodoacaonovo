@@ -1,6 +1,7 @@
 /* ========================================================
    SISTEMA COPER 3.0 | TELA DE LOGIN & AUTENTICAÇÃO
-   Identidade Visual FMP — Azul Marinho #0A3A60, Branco, Neutros
+   Identidade Visual FMP — Primário #0B3B60, Branco #FFFFFF,
+   Apoio #1D4ED8/#2563EB e Azul Claro #38BDF8
    ======================================================== */
 
 .login-page {
@@ -9,39 +10,14 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  background-color: #06233B;
-  background: 
-    radial-gradient(ellipse at 15% 15%, rgba(33, 150, 243, 0.18) 0%, transparent 60%),
-    radial-gradient(ellipse at 85% 85%, rgba(10, 58, 96, 0.5) 0%, transparent 60%),
-    linear-gradient(135deg, #051a2c 0%, #0A3A60 50%, #07253d 100%);
+  background-color: #0B3B60;
+  background-image:
+    radial-gradient(circle at 18% 18%, rgba(56, 189, 248, 0.16) 0%, transparent 55%),
+    radial-gradient(circle at 85% 85%, rgba(8, 42, 69, 0.9) 0%, transparent 60%);
   padding: 2rem 1rem;
   position: relative;
   overflow: hidden;
-  font-family: 'Inter', sans-serif;
-}
-
-/* Glow ambiental FMP */
-.login-page::before {
-  content: '';
-  position: absolute;
-  width: 600px;
-  height: 600px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(33, 150, 243, 0.12), transparent 70%);
-  top: -200px;
-  right: -150px;
-  pointer-events: none;
-}
-.login-page::after {
-  content: '';
-  position: absolute;
-  width: 400px;
-  height: 400px;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(26, 82, 130, 0.15), transparent 70%);
-  bottom: -100px;
-  left: -100px;
-  pointer-events: none;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
 }
 
 /* Botão Voltar para Landing Page */
@@ -53,102 +29,106 @@
   align-items: center;
   gap: 10px;
   padding: 10px 18px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: rgba(255, 255, 255, 0.65);
-  font-size: 0.88rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  color: #FFFFFF;
+  font-size: 0.86rem;
   font-weight: 600;
-  backdrop-filter: blur(12px);
   text-decoration: none;
   transition: all 0.2s ease;
   z-index: 10;
 }
 
 .btn-back-landing:hover {
-  background: rgba(255, 255, 255, 0.14);
-  color: #90CAF9;
-  border-color: rgba(144, 202, 249, 0.35);
+  background: #082A45;
+  color: #38BDF8;
+  border-color: #38BDF8;
   transform: translateX(-3px);
 }
 
+/* Card principal do formulário (#FFFFFF com borda #E2E8F0) */
 .login-box {
-  background: rgba(255, 255, 255, 0.06);
-  backdrop-filter: blur(24px);
-  -webkit-backdrop-filter: blur(24px);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  padding: 2.5rem 2rem 2rem;
-  border-radius: 24px;
-  box-shadow:
-    0 25px 60px rgba(0, 0, 0, 0.45),
-    0 0 40px rgba(33, 150, 243, 0.08),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 20px;
+  box-shadow: 0 24px 56px rgba(8, 42, 69, 0.45);
   width: 100%;
   max-width: 460px;
+  overflow: hidden;
   text-align: center;
   position: relative;
   z-index: 1;
-  animation: slideUp 0.4s ease;
+  animation: slideUp 0.35s ease;
 }
 
+/* Cabeçalho institucional FMP dentro do card (mantém o logo branco legível) */
 .logo-area {
-  margin-bottom: 1.5rem;
+  background: #0B3B60;
+  padding: 2rem 2rem 1.65rem;
+  border-bottom: 3px solid #38BDF8;
+  color: #FFFFFF;
 }
 
 .login-fmp-logo {
-  height: 56px;
+  height: 52px;
   width: auto;
-  max-width: 220px;
+  max-width: 210px;
   object-fit: contain;
-  margin: 0 auto 14px;
+  margin: 0 auto 12px;
   display: block;
-  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45));
   transition: transform 0.25s ease;
 }
 
 .login-fmp-logo:hover {
-  transform: scale(1.05);
+  transform: scale(1.04);
 }
 
 .logo-icon {
-  width: 64px;
-  height: 64px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #1A5282, #0A3A60);
+  width: 56px;
+  height: 56px;
+  border-radius: 14px;
+  background: rgba(56, 189, 248, 0.18);
+  border: 1px solid rgba(56, 189, 248, 0.45);
   display: flex;
   align-items: center;
   justify-content: center;
-  margin: 0 auto 14px;
-  color: #ffffff;
-  font-size: 1.8rem;
-  box-shadow: 0 10px 28px rgba(10, 58, 96, 0.5), 0 0 0 1px rgba(255,255,255,0.1);
+  margin: 0 auto 12px;
+  color: #38BDF8;
+  font-size: 1.5rem;
 }
 
 .logo-area h1 {
-  font-size: 1.5rem;
+  font-size: 1.4rem;
   font-weight: 800;
-  color: #ffffff;
+  color: #FFFFFF;
   margin: 0 0 4px 0;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.4px;
 }
 
 .logo-area p {
-  color: rgba(255, 255, 255, 0.5);
-  font-size: 0.85rem;
+  color: #38BDF8;
+  font-size: 0.84rem;
+  font-weight: 500;
   margin: 0;
+}
+
+/* Corpo do formulário em fundo #FFFFFF */
+.login-panel-body {
+  padding: 1.75rem 2rem 2rem;
 }
 
 /* Seletor Dinâmico de Perfil RBAC */
 .profile-selector-area {
-  margin-bottom: 20px;
+  margin-bottom: 18px;
   text-align: left;
 }
 
 .profile-selector-title {
   display: block;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.45);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: #475569;
   margin-bottom: 8px;
   text-transform: uppercase;
   letter-spacing: 0.5px;
@@ -171,10 +151,10 @@
   gap: 4px;
   padding: 8px 6px;
   border-radius: 10px;
-  background: rgba(255, 255, 255, 0.05);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.55);
-  font-size: 0.75rem;
+  background: #F1F5F9;
+  border: 1px solid #E2E8F0;
+  color: #475569;
+  font-size: 0.74rem;
   font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
@@ -185,16 +165,16 @@
 }
 
 .profile-pill:hover {
-  background: rgba(255, 255, 255, 0.10);
-  color: #90CAF9;
-  border-color: rgba(144, 202, 249, 0.25);
+  background: #EFF6FF;
+  color: #0B3B60;
+  border-color: #1D4ED8;
 }
 
 .profile-pill.active {
-  background: rgba(26, 82, 130, 0.35);
-  border-color: #90CAF9;
-  color: #90CAF9;
-  box-shadow: 0 0 12px rgba(33, 150, 243, 0.20);
+  background: #0B3B60;
+  border-color: #0B3B60;
+  color: #FFFFFF;
+  box-shadow: 0 4px 12px rgba(11, 59, 96, 0.22);
 }
 
 /* Inputs e Grupos */
@@ -205,64 +185,63 @@
 
 .input-icon {
   position: absolute;
-  left: 16px;
+  left: 14px;
   top: 50%;
   transform: translateY(-50%);
-  color: rgba(255, 255, 255, 0.3);
-  font-size: 0.95rem;
+  color: #475569;
+  font-size: 0.92rem;
   transition: color 0.2s ease;
 }
 
 .input-group input {
   width: 100%;
-  padding: 13px 44px 13px 44px;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
+  padding: 12px 42px 12px 42px;
+  background: #FFFFFF;
+  border: 1.5px solid #E2E8F0;
+  border-radius: 10px;
   font-size: 0.92rem;
-  color: #ffffff;
+  color: #0F172A;
   outline: none;
   transition: all 0.2s ease;
 }
 
 .input-group input::placeholder {
-  color: rgba(255, 255, 255, 0.28);
+  color: #94A3B8;
 }
 
 .input-group input:focus {
-  border-color: #90CAF9;
-  background: rgba(255, 255, 255, 0.09);
-  box-shadow: 0 0 0 3px rgba(33, 150, 243, 0.18);
+  border-color: #0B3B60;
+  background: #FFFFFF;
+  box-shadow: 0 0 0 3px rgba(11, 59, 96, 0.12);
 }
 
-.input-group input:focus + .input-icon,
 .input-group:focus-within .input-icon {
-  color: #90CAF9;
+  color: #0B3B60;
 }
 
 .btn-toggle-senha {
   position: absolute;
-  right: 14px;
+  right: 12px;
   top: 50%;
   transform: translateY(-50%);
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.3);
+  color: #475569;
   cursor: pointer;
   padding: 4px;
   font-size: 0.9rem;
   transition: color 0.2s;
 }
-.btn-toggle-senha:hover { color: rgba(255, 255, 255, 0.65); }
+.btn-toggle-senha:hover { color: #0B3B60; }
 
-/* Botão de Login Principal */
+/* Botão de Login Principal (#0B3B60 / hover #082A45) */
 .btn-login {
   width: 100%;
   padding: 13px;
-  background: linear-gradient(135deg, #1A5282 0%, #0A3A60 100%);
-  color: #ffffff;
-  border: none;
-  border-radius: 12px;
+  background: #0B3B60;
+  color: #FFFFFF;
+  border: 1px solid #0B3B60;
+  border-radius: 10px;
   font-size: 0.95rem;
   font-weight: 700;
   cursor: pointer;
@@ -270,66 +249,28 @@
   align-items: center;
   justify-content: center;
   gap: 10px;
-  box-shadow: 0 8px 25px rgba(10, 58, 96, 0.5), 0 0 0 1px rgba(255,255,255,0.08);
+  box-shadow: 0 4px 14px rgba(11, 59, 96, 0.25);
   transition: all 0.2s ease;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 
 .btn-login:hover:not(:disabled) {
-  transform: translateY(-2px);
-  background: linear-gradient(135deg, #2196F3 0%, #1A5282 100%);
-  box-shadow: 0 12px 30px rgba(33, 150, 243, 0.35);
+  background: #082A45;
+  border-color: #082A45;
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px rgba(8, 42, 69, 0.32);
 }
 
 .btn-login:disabled {
-  opacity: 0.7;
+  opacity: 0.65;
   cursor: not-allowed;
-}
-
-/* Card de Credenciais Demo */
-.demo-credentials-card {
-  margin: 18px 0;
-  padding: 12px 14px;
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.04);
-  border: 1px dashed rgba(144, 202, 249, 0.25);
-  text-align: left;
-}
-
-.demo-title {
-  display: block;
-  font-size: 0.74rem;
-  font-weight: 600;
-  color: rgba(255, 255, 255, 0.4);
-  margin-bottom: 8px;
-}
-
-.demo-chips {
-  display: flex;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.demo-chip {
-  background: rgba(33, 150, 243, 0.10);
-  border: 1px solid rgba(33, 150, 243, 0.25);
-  color: #90CAF9;
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 4px 10px;
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s ease;
-}
-
-.demo-chip:hover {
-  background: rgba(33, 150, 243, 0.22);
-  color: #ffffff;
 }
 
 /* Links do Rodapé do Box */
 .login-links {
   margin-top: 1.4rem;
+  padding-top: 1rem;
+  border-top: 1px solid #E2E8F0;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -340,39 +281,41 @@
 .link-btn {
   background: none;
   border: none;
-  color: rgba(255, 255, 255, 0.45);
+  color: #1D4ED8;
+  font-weight: 600;
   cursor: pointer;
   font-size: 0.85rem;
   transition: color 0.2s ease;
   padding: 0;
 }
-.link-btn:hover { color: #90CAF9; text-decoration: underline; }
-.link-sep { color: rgba(255, 255, 255, 0.2); }
+.link-btn:hover { color: #2563EB; text-decoration: underline; }
+.link-sep { color: #CBD5E1; }
 
-/* Mensagens de Feedback */
+/* Mensagens de Feedback (Semântica oficial FMP) */
 .login-error {
-  background: rgba(239, 68, 68, 0.12);
-  color: #fca5a5;
-  border: 1px solid rgba(239, 68, 68, 0.25);
+  background: #FEE2E2;
+  color: #991B1B;
+  border: 1px solid #FECACA;
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 0.84rem;
+  font-weight: 600;
   margin-bottom: 16px;
   text-align: left;
 }
 
 .login-success {
-  background: rgba(39, 174, 96, 0.12);
-  color: #6ee7b7;
-  border: 1px solid rgba(39, 174, 96, 0.25);
+  background: #DCFCE7;
+  color: #166534;
+  border: 1px solid #BBF7D0;
   padding: 10px 14px;
   border-radius: 10px;
   font-size: 0.84rem;
+  font-weight: 600;
   margin-bottom: 16px;
   text-align: left;
 }
 
-/* Animação SlideUp */
 @keyframes slideUp {
   from { opacity: 0; transform: translateY(20px); }
   to { opacity: 1; transform: translateY(0); }
@@ -384,7 +327,7 @@
     margin-bottom: 16px;
     align-self: flex-start;
   }
-  .login-box {
-    padding: 1.8rem 1.4rem;
+  .login-panel-body {
+    padding: 1.5rem 1.25rem;
   }
 }

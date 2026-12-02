@@ -20,16 +20,22 @@ class ClassroomController {
             if (!course) {
                 throw AppError_js_1.AppError.notFound('Curso não encontrado para abertura de turma.');
             }
+            const parseBoundaryDate = (val, endOfDay = false) => {
+                if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+                    return new Date(`${val.trim()}T23:59:59.999Z`);
+                }
+                return new Date(val);
+            };
             const classroom = await prisma_js_1.prisma.classroom.create({
                 data: {
                     courseId,
                     code: code || `TURMA-${Date.now().toString().slice(-4)}`,
                     maxCapacity: Number(maxCapacity),
-                    startDate: new Date(startDate),
-                    endDate: new Date(endDate),
-                    enrollmentStartDate: enrollmentStartDate ? new Date(enrollmentStartDate) : null,
-                    enrollmentEndDate: enrollmentEndDate ? new Date(enrollmentEndDate) : null,
-                    cancellationDeadline: cancellationDeadline ? new Date(cancellationDeadline) : null,
+                    startDate: parseBoundaryDate(String(startDate), false),
+                    endDate: parseBoundaryDate(String(endDate), true),
+                    enrollmentStartDate: enrollmentStartDate ? parseBoundaryDate(String(enrollmentStartDate), false) : null,
+                    enrollmentEndDate: enrollmentEndDate ? parseBoundaryDate(String(enrollmentEndDate), true) : null,
+                    cancellationDeadline: cancellationDeadline ? parseBoundaryDate(String(cancellationDeadline), true) : null,
                     minGrade: minGrade !== undefined ? Number(minGrade) : 7.0,
                 },
                 include: {
@@ -258,6 +264,16 @@ class ClassroomController {
             }
             if (classroom.status === index_js_1.CourseStatus.FINISHED) {
                 throw AppError_js_1.AppError.badRequest('Não é possível alterar notas de uma turma já encerrada.');
+            }
+            const requestedIds = grades.map((item) => String(item.enrollmentId));
+            const matchingEnrollments = await prisma_js_1.prisma.enrollment.findMany({
+                where: { classroomId, id: { in: requestedIds } },
+                select: { id: true },
+            });
+            const allowedIds = new Set(matchingEnrollments.map((e) => e.id));
+            const unauthorizedId = requestedIds.find((id) => !allowedIds.has(id));
+            if (unauthorizedId) {
+                throw AppError_js_1.AppError.badRequest('Uma ou mais matrículas informadas não pertencem a esta turma.');
             }
             const updatedEnrollments = await prisma_js_1.prisma.$transaction(grades.map((item) => {
                 const validGrades = [item.gradeA1, item.gradeA2, item.gradeA3].filter((g) => g !== null && g !== undefined && !isNaN(Number(g)));

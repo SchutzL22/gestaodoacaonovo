@@ -2,7 +2,7 @@ import axios from 'axios';
 
 // ── Cliente Axios configurado para o COPER 3.0 ──────────────────────────────
 const api = axios.create({
-  baseURL: '/api',
+  baseURL: import.meta.env.VITE_API_URL || '/api',
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -123,14 +123,31 @@ export const solicitarRecuperacao = (email) =>
 export const redefinirSenha = (token, password) =>
   api.post('/auth/reset-password', { token, password }).then((r) => r.data);
 
-export const listarUsuarios = () =>
-  api.get('/users').then((r) => r.data?.data || r.data).catch(() => api.get('/usuarios').then((r) => r.data));
+const unwrapUsersList = (payload) => {
+  if (Array.isArray(payload)) return payload;
+  if (Array.isArray(payload?.users)) return payload.users;
+  if (Array.isArray(payload?.data?.users)) return payload.data.users;
+  if (Array.isArray(payload?.data)) return payload.data;
+  return [];
+};
+
+export const listarUsuarios = (params = {}) =>
+  api
+    .get('/users', { params: { limit: 100, ...params } })
+    .then((r) => unwrapUsersList(r.data?.data || r.data))
+    .catch(() => api.get('/usuarios').then((r) => unwrapUsersList(r.data)));
 
 export const buscarUsuarioPorId = (id) =>
-  api.get(`/users/${id}`).then((r) => r.data?.data || r.data).catch(() => api.get(`/usuarios/${id}`).then((r) => r.data));
+  api
+    .get(`/users/${id}`)
+    .then((r) => r.data?.data?.user || r.data?.data || r.data)
+    .catch(() => api.get(`/usuarios/${id}`).then((r) => r.data));
 
-export const listarAlunos = () =>
-  api.get('/users?role=ALUNO').then((r) => r.data?.data || r.data).catch(() => api.get('/usuarios/alunos').then((r) => r.data));
+export const listarAlunos = (params = {}) =>
+  api
+    .get('/users', { params: { role: 'ALUNO', limit: 100, ...params } })
+    .then((r) => unwrapUsersList(r.data?.data || r.data))
+    .catch(() => api.get('/usuarios/alunos').then((r) => unwrapUsersList(r.data)));
 
 export const atualizarPerfil = (id, nome, novaSenha) =>
   api.put(`/usuarios/${id}`, { nome, novaSenha }).then((r) => r.data);

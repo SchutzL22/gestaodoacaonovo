@@ -9,14 +9,17 @@ class DownloadCertificatePDFUseCase {
     async execute(certificateIdOrHash, requesterUserId, requesterRole) {
         const clean = (certificateIdOrHash || '').trim();
         const aliasMap = {
-            'tok-luc-001': 'f7a2c091-8d2b-4fa3-9f12-9c1048b61a32',
-            'tok-edu-001': 'b1c3d5e7-2a4f-41e9-89b6-45a892b109e4',
+            'tok-luc-001': ['f7a2c091-8d2b-4fa3-9f12-9c1048b61a32', 'fmp-d001-lucas-agasalho-2026'],
+            'tok-edu-001': ['b1c3d5e7-2a4f-41e9-89b6-45a892b109e4', 'fmp-d002-eduardo-alimentos-2026'],
         };
-        const target = aliasMap[clean.toLowerCase()] || clean;
+        const candidates = aliasMap[clean.toLowerCase()] || [clean];
         const frontendUrl = process.env.FRONTEND_URL || 'http://localhost:5173';
         const certificate = await prisma_js_1.prisma.certificate.findFirst({
             where: {
-                OR: [{ id: target }, { authHash: target }],
+                OR: candidates.flatMap((c) => [
+                    { id: { equals: c, mode: 'insensitive' } },
+                    { authHash: { equals: c, mode: 'insensitive' } },
+                ]),
             },
             include: {
                 user: true,
@@ -115,7 +118,10 @@ class DownloadCertificatePDFUseCase {
         }
         const donation = await prisma_js_1.prisma.donation.findFirst({
             where: {
-                OR: [{ id: target }, { authHash: target }],
+                OR: candidates.flatMap((c) => [
+                    { id: { equals: c, mode: 'insensitive' } },
+                    { authHash: { equals: c, mode: 'insensitive' } },
+                ]),
             },
             include: {
                 user: true,

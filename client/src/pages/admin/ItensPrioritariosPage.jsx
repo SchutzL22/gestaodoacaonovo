@@ -46,7 +46,9 @@ export default function ItensPrioritariosPage() {
       }
       setEditando(null);
       setForm({ campanhaId: '', nome: '', meta: '', urgencia: 'NORMAL' });
-    } catch (err) { toast.error(err?.response?.data?.erro || 'Erro ao salvar item.'); }
+    } catch (err) {
+      toast.error(err?.response?.data?.details?.[0]?.message || err?.response?.data?.message || err?.response?.data?.erro || 'Erro ao salvar item.');
+    }
   }
 
   function editarItem(item) {

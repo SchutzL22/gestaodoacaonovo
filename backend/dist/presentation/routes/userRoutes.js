@@ -10,7 +10,9 @@ router.use(authMiddleware_js_1.authMiddleware);
 router.get('/', (0, rbacMiddleware_js_1.requireRoles)(index_js_1.Role.COPER), async (req, res, next) => {
     try {
         const { role, search, page = 1, limit = 20 } = req.query;
-        const skip = (Number(page) - 1) * Number(limit);
+        const pageNum = Math.max(1, Number(page) || 1);
+        const limitNum = Math.min(200, Math.max(1, Number(limit) || 20));
+        const skip = (pageNum - 1) * limitNum;
         const where = {};
         if (role)
             where.role = role;
@@ -19,13 +21,14 @@ router.get('/', (0, rbacMiddleware_js_1.requireRoles)(index_js_1.Role.COPER), as
                 { name: { contains: String(search), mode: 'insensitive' } },
                 { email: { contains: String(search), mode: 'insensitive' } },
                 { cpf: { contains: String(search) } },
+                { matricula: { contains: String(search), mode: 'insensitive' } },
             ];
         }
         const [users, total] = await Promise.all([
             prisma_js_1.prisma.user.findMany({
                 where,
                 skip,
-                take: Number(limit),
+                take: limitNum,
                 orderBy: { name: 'asc' },
                 select: {
                     id: true,
@@ -49,10 +52,10 @@ router.get('/', (0, rbacMiddleware_js_1.requireRoles)(index_js_1.Role.COPER), as
             data: {
                 users,
                 pagination: {
-                    page: Number(page),
-                    limit: Number(limit),
+                    page: pageNum,
+                    limit: limitNum,
                     total,
-                    totalPages: Math.ceil(total / Number(limit)),
+                    totalPages: Math.ceil(total / limitNum),
                 },
             },
         });

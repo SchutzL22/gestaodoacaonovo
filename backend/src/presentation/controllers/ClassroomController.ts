@@ -34,16 +34,23 @@ export class ClassroomController {
         throw AppError.notFound('Curso não encontrado para abertura de turma.');
       }
 
+      const parseBoundaryDate = (val: string, endOfDay = false): Date => {
+        if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(val.trim())) {
+          return new Date(`${val.trim()}T23:59:59.999Z`);
+        }
+        return new Date(val);
+      };
+
       const classroom = await prisma.classroom.create({
         data: {
           courseId,
           code: code || `TURMA-${Date.now().toString().slice(-4)}`,
           maxCapacity: Number(maxCapacity),
-          startDate: new Date(startDate),
-          endDate: new Date(endDate),
-          enrollmentStartDate: enrollmentStartDate ? new Date(enrollmentStartDate) : null,
-          enrollmentEndDate: enrollmentEndDate ? new Date(enrollmentEndDate) : null,
-          cancellationDeadline: cancellationDeadline ? new Date(cancellationDeadline) : null,
+          startDate: parseBoundaryDate(String(startDate), false),
+          endDate: parseBoundaryDate(String(endDate), true),
+          enrollmentStartDate: enrollmentStartDate ? parseBoundaryDate(String(enrollmentStartDate), false) : null,
+          enrollmentEndDate: enrollmentEndDate ? parseBoundaryDate(String(enrollmentEndDate), true) : null,
+          cancellationDeadline: cancellationDeadline ? parseBoundaryDate(String(cancellationDeadline), true) : null,
           minGrade: minGrade !== undefined ? Number(minGrade) : 7.0,
         },
         include: {
@@ -305,6 +312,17 @@ export class ClassroomController {
 
       if (classroom.status === CourseStatus.FINISHED) {
         throw AppError.badRequest('Não é possível alterar notas de uma turma já encerrada.');
+      }
+
+      const requestedIds = grades.map((item: any) => String(item.enrollmentId));
+      const matchingEnrollments = await prisma.enrollment.findMany({
+        where: { classroomId, id: { in: requestedIds } },
+        select: { id: true },
+      });
+      const allowedIds = new Set(matchingEnrollments.map((e) => e.id));
+      const unauthorizedId = requestedIds.find((id: string) => !allowedIds.has(id));
+      if (unauthorizedId) {
+        throw AppError.badRequest('Uma ou mais matrículas informadas não pertencem a esta turma.');
       }
 
       const updatedEnrollments = await prisma.$transaction(

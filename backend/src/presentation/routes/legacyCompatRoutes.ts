@@ -420,7 +420,7 @@ router.post('/doacoes', authMiddleware, upload.single('foto'), async (req: Reque
       quantidade: donation.items[0]?.quantity,
       campanha: donation.campaign?.title || null,
       status: 'Pendente',
-      data: new Date().toLocaleDateString('pt-BR'),
+      data: new Date().toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
     });
   } catch (err) {
     if (evidenceFile) await unlink(evidenceFile).catch(() => {});
@@ -485,7 +485,7 @@ router.get('/doacoes', authMiddleware, async (req: Request, res: Response, next)
     res.json(
       donations.map((d) => ({
         id: d.id,
-        data: d.createdAt.toLocaleDateString('pt-BR'),
+        data: d.createdAt.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
         aluno: d.user.name,
         matricula: d.user.matricula,
         item: d.items[0]?.description || 'Doação Diversa',
@@ -520,7 +520,7 @@ router.get('/doacoes/aluno/:alunoId', authMiddleware, ownerOrAdmin('alunoId'), a
     res.json(
       donations.map((d) => ({
         id: d.id,
-        data: d.createdAt.toLocaleDateString('pt-BR'),
+        data: d.createdAt.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' }),
         aluno: d.user.name,
         matricula: d.user.matricula,
         item: d.items[0]?.description || 'Doação Diversa',

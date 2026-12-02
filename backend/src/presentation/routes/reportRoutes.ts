@@ -17,19 +17,35 @@ router.use(authMiddleware);
 // Helpers de Período e Validação (RN10, RN14, RN15)
 // ─────────────────────────────────────────────────────────────────────────────
 
+const DATE_ONLY_REGEX = /^\d{4}-\d{2}-\d{2}$/;
+
 export function parsePeriod(startDate: any, endDate: any): {
   parsedStart: Date;
   parsedEnd: Date;
 } {
   const now = new Date();
-  const parsedEnd = endDate ? new Date(endDate) : now;
+  const parsedEnd = endDate
+    ? typeof endDate === 'string' && DATE_ONLY_REGEX.test(endDate.trim())
+      ? new Date(`${endDate.trim()}T23:59:59.999Z`)
+      : new Date(endDate)
+    : now;
   const parsedStart = startDate
-    ? new Date(startDate)
+    ? typeof startDate === 'string' && DATE_ONLY_REGEX.test(startDate.trim())
+      ? new Date(`${startDate.trim()}T00:00:00.000Z`)
+      : new Date(startDate)
     : new Date(parsedEnd.getTime() - 90 * 24 * 60 * 60 * 1000);
   return { parsedStart, parsedEnd };
 }
 
 export function validatePeriod(parsedStart: Date, parsedEnd: Date): void {
+  if (Number.isNaN(parsedStart.getTime()) || Number.isNaN(parsedEnd.getTime())) {
+    throw AppError.badRequest('Datas de período inválidas.');
+  }
+
+  if (parsedStart > parsedEnd) {
+    throw AppError.badRequest('A data inicial do período não pode ser posterior à data final.');
+  }
+
   const now = new Date();
   const twoYearsAgo = new Date();
   twoYearsAgo.setFullYear(now.getFullYear() - 2);
@@ -271,10 +287,12 @@ router.get(
 
       // ── Metadados do Relatório ──
       doc.fontSize(9).font('Helvetica').fillColor('#444444');
-      doc.text(`Período: ${parsedStart.toLocaleDateString('pt-BR')} a ${parsedEnd.toLocaleDateString('pt-BR')}`);
+      doc.text(
+        `Período: ${parsedStart.toLocaleDateString('pt-BR', { timeZone: 'UTC' })} a ${parsedEnd.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}`
+      );
       doc.text(`Campanha: ${campaignTitle ? campaignTitle : 'Todas as Campanhas'}`);
       doc.text(`Filtro de Status: ${status && status !== 'ALL' ? status : 'Todos os Status'}`);
-      doc.text(`Data de Emissão: ${new Date().toLocaleString('pt-BR')}`);
+      doc.text(`Data de Emissão: ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })}`);
       doc.text(`Responsável: ${req.user?.email || 'Sistema COPER'}`);
       if (isEmpresario) {
         doc.text('Modalidade: Relatório de Impacto Social / Balanço ESG (dados agregados)');
@@ -351,7 +369,7 @@ router.get(
           const campTitle = donation.campaign?.title?.substring(0, 18) || 'Sem campanha';
           const itemsText = donation.items.map((it) => `${it.quantity}x ${it.description.substring(0, 12)}`).join(', ').substring(0, 28);
           const statusLabel = donation.status === 'APPROVED' ? 'Aprovada' : donation.status === 'REJECTED' ? 'Reprovada' : 'Pendente';
-          const dataStr = new Date(donation.createdAt).toLocaleDateString('pt-BR');
+          const dataStr = new Date(donation.createdAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 
           doc.text(donorLabel.substring(0, 18), colX[0], y, { width: 100 });
           doc.text(campTitle, colX[1], y, { width: 95 });
@@ -452,7 +470,7 @@ router.get(
         const qtdTotal = d.items.reduce((acc, it) => acc + it.quantity, 0);
         const statusLabel =
           d.status === 'APPROVED' ? 'Aprovada' : d.status === 'REJECTED' ? 'Reprovada' : 'Pendente';
-        const dataRegistro = new Date(d.createdAt).toLocaleDateString('pt-BR');
+        const dataRegistro = new Date(d.createdAt).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
         const validadoPor = d.validatedBy?.name || '';
         const obs = d.observation || '';
 
@@ -476,9 +494,9 @@ router.get(
 
       const metaLines = [
         `# Relatório COPER 3.0 — Faculdade Municipal de Palhoça (FMP)`,
-        `# Período: ${parsedStart.toLocaleDateString('pt-BR')} a ${parsedEnd.toLocaleDateString('pt-BR')}`,
+        `# Período: ${parsedStart.toLocaleDateString('pt-BR', { timeZone: 'UTC' })} a ${parsedEnd.toLocaleDateString('pt-BR', { timeZone: 'UTC' })}`,
         `# Campanha: ${campaignTitle ? campaignTitle : 'Todas as Campanhas'}`,
-        `# Emitido em: ${new Date().toLocaleString('pt-BR')} por ${req.user?.email || 'Sistema COPER'}`,
+        `# Emitido em: ${new Date().toLocaleString('pt-BR', { timeZone: 'America/Sao_Paulo' })} por ${req.user?.email || 'Sistema COPER'}`,
         `# Total de registros: ${data.total} | Aprovadas: ${data.statusSummary.APPROVED} | Horas Concedidas: ${data.totalHoursGranted}h`,
         '#',
       ].join('\n');

@@ -34,7 +34,10 @@ export default function DiarioClassePage() {
   const [activeTab, setActiveTab] = useState('chamada');
 
   // Estado da chamada
-  const [selectedDate, setSelectedDate] = useState(() => new Date().toISOString().split('T')[0]);
+  const [selectedDate, setSelectedDate] = useState(() => {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  });
   const [presencas, setPresencas] = useState({}); // { [studentId]: boolean }
 
   // Estado das notas
@@ -218,32 +221,32 @@ export default function DiarioClassePage() {
   const isTurmaEncerrada = selectedTurma?.status === 'FINISHED';
 
   return (
-    <div className="space-y-6 max-w-7xl mx-auto px-4 py-6 text-slate-100">
+    <div className="space-y-6 max-w-7xl mx-auto px-4 py-4 text-[#0F172A]">
       {/* Top Banner */}
-      <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 rounded-3xl p-6 border border-slate-800 shadow-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl p-6 border border-[#E2E8F0] border-t-4 border-t-[#0B3B60] shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] text-[#1D4ED8] text-xs font-bold mb-2">
             <GraduationCap className="w-4 h-4" />
             <span>Área do Professor • Diário de Classe Digital</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold text-white">
+          <h1 className="text-2xl sm:text-3xl font-extrabold text-[#0B3B60]">
             Chamada Online e Avaliações (A1, A2 e A3)
           </h1>
-          <p className="text-slate-400 text-sm mt-1 max-w-2xl">
+          <p className="text-[#475569] text-sm mt-1 max-w-2xl">
             Substituição completa de diários manuais e planilhas: registro de presenças por aula, lançamento de notas e certificação automatizada ao encerrar turma.
           </p>
         </div>
 
         {/* Seletor de Turma */}
         {turmas.length > 0 && (
-          <div className="bg-slate-950/80 p-3 rounded-2xl border border-slate-800 min-w-[260px]">
-            <label className="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">
+          <div className="bg-[#F1F5F9] p-3 rounded-xl border border-[#E2E8F0] min-w-[260px]">
+            <label className="block text-[11px] font-bold text-[#475569] uppercase tracking-wider mb-1">
               Turma Selecionada
             </label>
             <select
               value={selectedTurmaId}
               onChange={handleSelectTurma}
-              className="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold focus:outline-none focus:border-indigo-500"
+              className="w-full bg-white border border-[#E2E8F0] rounded-lg px-3 py-2 text-sm text-[#0F172A] font-semibold focus:outline-none focus:border-[#0B3B60]"
             >
               {turmas.map((t) => (
                 <option key={t.id} value={t.id}>
@@ -256,38 +259,38 @@ export default function DiarioClassePage() {
       </div>
 
       {loading ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 text-center text-slate-400">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center text-[#475569]">
           Carregando turmas e diário digital...
         </div>
       ) : !selectedTurma ? (
-        <div className="bg-slate-900 border border-slate-800 rounded-3xl p-12 text-center text-slate-400">
+        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center text-[#475569]">
           Você não possui nenhuma turma atribuída no momento.
         </div>
       ) : (
         <div className="space-y-6">
           {/* Informações da Turma e Botão de Encerramento */}
-          <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-xs font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300">
+                <span className="text-xs font-bold px-2.5 py-0.5 rounded bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                   {selectedTurma.code}
                 </span>
                 <span
-                  className={`text-xs font-semibold px-2 py-0.5 rounded-full ${
+                  className={`text-xs font-bold px-2.5 py-0.5 rounded-full ${
                     isTurmaEncerrada
-                      ? 'bg-purple-500/20 text-purple-300 border border-purple-500/30'
-                      : 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
+                      ? 'bg-[#FEE2E2] text-[#991B1B]'
+                      : 'bg-[#DCFCE7] text-[#166534]'
                   }`}
                 >
                   {isTurmaEncerrada ? 'Turma Encerrada' : 'Turma em Andamento'}
                 </span>
               </div>
-              <h2 className="text-xl font-bold text-white">{selectedTurma.courseTitle}</h2>
-              <p className="text-xs text-slate-400 mt-1 flex flex-wrap gap-x-4 gap-y-1">
-                <span>Carga Horária: <strong>{selectedTurma.workloadHours}h</strong></span>
-                <span>Frequência Mínima: <strong>{selectedTurma.minAttendancePct}%</strong></span>
-                <span>Média Mínima: <strong>{selectedTurma.minGrade}</strong></span>
-                <span>Aulas Registradas: <strong>{selectedTurma.totalClasses}</strong></span>
+              <h2 className="text-xl font-bold text-[#0B3B60]">{selectedTurma.courseTitle}</h2>
+              <p className="text-xs text-[#475569] mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                <span>Carga Horária: <strong className="text-[#0F172A]">{selectedTurma.workloadHours}h</strong></span>
+                <span>Frequência Mínima: <strong className="text-[#0F172A]">{selectedTurma.minAttendancePct}%</strong></span>
+                <span>Média Mínima: <strong className="text-[#0F172A]">{selectedTurma.minGrade}</strong></span>
+                <span>Aulas Registradas: <strong className="text-[#0F172A]">{selectedTurma.totalClasses}</strong></span>
               </p>
             </div>
 
@@ -296,13 +299,13 @@ export default function DiarioClassePage() {
                 <button
                   onClick={handleEncerrarTurma}
                   disabled={closing}
-                  className="px-4 py-2.5 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-purple-900/30 flex items-center gap-2"
+                  className="px-4 py-2.5 bg-[#0B3B60] hover:bg-[#082A45] text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-sm flex items-center gap-2"
                 >
                   <Award className="w-4 h-4" />
                   <span>{closing ? 'Encerrando...' : 'Encerrar Turma & Certificar'}</span>
                 </button>
               ) : (
-                <div className="px-3.5 py-2 bg-purple-500/10 border border-purple-500/20 rounded-xl text-purple-300 text-xs font-bold flex items-center gap-2">
+                <div className="px-3.5 py-2 bg-[#DCFCE7] rounded-xl text-[#166534] text-xs font-bold flex items-center gap-2">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Turma finalizada e certificados emitidos</span>
                 </div>
@@ -311,13 +314,13 @@ export default function DiarioClassePage() {
           </div>
 
           {/* Abas: Chamada Online vs Notas vs Minhas Doações */}
-          <div className="flex flex-wrap gap-2 bg-slate-950 p-1.5 rounded-2xl border border-slate-800 self-start">
+          <div className="flex flex-wrap gap-2 bg-white p-1.5 rounded-2xl border border-[#E2E8F0] shadow-sm self-start">
             <button
               onClick={() => setActiveTab('chamada')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border-b-2 ${
                 activeTab === 'chamada'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#0B3B60] text-white border-[#0B3B60]'
+                  : 'text-[#475569] border-transparent hover:text-[#0B3B60] hover:bg-[#F1F5F9]'
               }`}
             >
               <CheckCheck className="w-4 h-4" />
@@ -325,10 +328,10 @@ export default function DiarioClassePage() {
             </button>
             <button
               onClick={() => setActiveTab('notas')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border-b-2 ${
                 activeTab === 'notas'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#0B3B60] text-white border-[#0B3B60]'
+                  : 'text-[#475569] border-transparent hover:text-[#0B3B60] hover:bg-[#F1F5F9]'
               }`}
             >
               <TrendingUp className="w-4 h-4" />
@@ -336,10 +339,10 @@ export default function DiarioClassePage() {
             </button>
             <button
               onClick={() => setActiveTab('doacoes')}
-              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 ${
+              className={`px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 border-b-2 ${
                 activeTab === 'doacoes'
-                  ? 'bg-emerald-600 text-white shadow-md'
-                  : 'text-slate-400 hover:text-white'
+                  ? 'bg-[#0B3B60] text-white border-[#0B3B60]'
+                  : 'text-[#475569] border-transparent hover:text-[#0B3B60] hover:bg-[#F1F5F9]'
               }`}
             >
               <HeartHandshake className="w-4 h-4" />
@@ -349,28 +352,28 @@ export default function DiarioClassePage() {
 
           {/* ABA 1: CHAMADA ONLINE */}
           {activeTab === 'chamada' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
               {/* Controles de Chamada */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
-                <div className="flex items-center gap-3">
-                  <div className="flex items-center gap-2 bg-slate-950 px-3 py-2 rounded-xl border border-slate-800 text-xs">
-                    <Calendar className="w-4 h-4 text-teal-400 shrink-0" />
-                    <span className="text-slate-400 font-semibold">Data da Aula:</span>
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
+                <div className="flex items-center gap-3 flex-wrap">
+                  <div className="flex items-center gap-2 bg-[#F1F5F9] px-3 py-2 rounded-xl border border-[#E2E8F0] text-xs">
+                    <Calendar className="w-4 h-4 text-[#1D4ED8] shrink-0" />
+                    <span className="text-[#475569] font-semibold">Data da Aula:</span>
                     <input
                       type="date"
                       value={selectedDate}
                       onChange={(e) => setSelectedDate(e.target.value)}
                       disabled={isTurmaEncerrada}
-                      className="bg-transparent text-white font-bold focus:outline-none cursor-pointer"
+                      className="bg-transparent text-[#0F172A] font-bold focus:outline-none cursor-pointer"
                     />
                   </div>
 
                   <button
                     onClick={handleMarcarTodos}
                     disabled={isTurmaEncerrada}
-                    className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold rounded-xl border border-slate-700 transition-all flex items-center gap-1.5"
+                    className="px-3.5 py-2 bg-white hover:bg-[#F1F5F9] text-[#0B3B60] text-xs font-semibold rounded-xl border border-[#E2E8F0] transition-all flex items-center gap-1.5"
                   >
-                    <CheckCheck className="w-3.5 h-3.5 text-emerald-400" />
+                    <CheckCheck className="w-3.5 h-3.5 text-[#166534]" />
                     <span>Marcar Todos Presentes</span>
                   </button>
                 </div>
@@ -378,7 +381,7 @@ export default function DiarioClassePage() {
                 <button
                   onClick={handleSalvarChamada}
                   disabled={saving || isTurmaEncerrada}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/30"
+                  className="px-5 py-2.5 bg-[#0B3B60] hover:bg-[#082A45] text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-sm"
                 >
                   <Save className="w-4 h-4" />
                   <span>{saving ? 'Gravando...' : 'Salvar Chamada'}</span>
@@ -387,7 +390,7 @@ export default function DiarioClassePage() {
 
               {/* Lista de Alunos para Chamada Rápida */}
               {selectedTurma.students?.length === 0 ? (
-                <p className="text-center text-slate-400 py-8">Nenhum aluno ativo nesta turma.</p>
+                <p className="text-center text-[#475569] py-8">Nenhum aluno ativo nesta turma.</p>
               ) : (
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
                   {selectedTurma.students.map((aluno) => {
@@ -401,8 +404,8 @@ export default function DiarioClassePage() {
                         onClick={() => !isTurmaEncerrada && togglePresenca(aluno.studentId)}
                         className={`p-4 rounded-2xl border transition-all cursor-pointer flex items-center justify-between gap-3 select-none ${
                           isPresent
-                            ? 'bg-emerald-950/30 border-emerald-500/40 hover:border-emerald-500/60'
-                            : 'bg-rose-950/20 border-rose-500/30 hover:border-rose-500/50'
+                            ? 'bg-white border-[#166534]/40 hover:border-[#166534]'
+                            : 'bg-[#FEE2E2]/40 border-[#FECACA] hover:border-[#991B1B]'
                         }`}
                       >
                         <div className="flex items-center gap-3">
@@ -410,21 +413,21 @@ export default function DiarioClassePage() {
                             type="button"
                             className={`w-9 h-9 rounded-xl flex items-center justify-center font-bold text-sm shrink-0 transition-transform active:scale-95 ${
                               isPresent
-                                ? 'bg-emerald-500 text-white shadow-lg shadow-emerald-900/40'
-                                : 'bg-slate-800 text-slate-400 border border-slate-700'
+                                ? 'bg-[#DCFCE7] text-[#166534]'
+                                : 'bg-[#FEE2E2] text-[#991B1B]'
                             }`}
                           >
-                            {isPresent ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5 text-rose-400" />}
+                            {isPresent ? <CheckCircle2 className="w-5 h-5" /> : <XCircle className="w-5 h-5" />}
                           </button>
 
                           <div>
-                            <h4 className="text-sm font-bold text-white">{aluno.name}</h4>
-                            <div className="flex items-center gap-2 text-xs text-slate-400">
+                            <h4 className="text-sm font-bold text-[#0F172A]">{aluno.name}</h4>
+                            <div className="flex items-center gap-2 text-xs text-[#475569]">
                               {aluno.matricula && <span>Matrícula: {aluno.matricula}</span>}
                               <span>•</span>
                               <span
-                                className={`font-semibold ${
-                                  isLowAtt ? 'text-rose-400' : 'text-emerald-400'
+                                className={`font-bold ${
+                                  isLowAtt ? 'text-[#991B1B]' : 'text-[#166534]'
                                 }`}
                               >
                                 Freq: {attPct}%
@@ -434,10 +437,10 @@ export default function DiarioClassePage() {
                         </div>
 
                         <span
-                          className={`text-xs font-extrabold px-3 py-1 rounded-xl uppercase tracking-wider ${
+                          className={`text-xs font-extrabold px-3 py-1 rounded-full uppercase tracking-wider ${
                             isPresent
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-rose-500/20 text-rose-300'
+                              ? 'bg-[#DCFCE7] text-[#166534]'
+                              : 'bg-[#FEE2E2] text-[#991B1B]'
                           }`}
                         >
                           {isPresent ? 'Presente' : 'Ausente'}
@@ -452,19 +455,19 @@ export default function DiarioClassePage() {
 
           {/* ABA 2: AVALIAÇÕES (A1, A2 e A3) */}
           {activeTab === 'notas' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-sm space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div>
-                  <h3 className="text-base font-bold text-white">Lançamento de Avaliações e Média Final</h3>
-                  <p className="text-xs text-slate-400">
-                    Insira as notas de 0 a 10. A média é calculada automaticamente. Média mínima para aprovação: <strong>{selectedTurma.minGrade}</strong>.
+                  <h3 className="text-base font-bold text-[#0B3B60]">Lançamento de Avaliações e Média Final</h3>
+                  <p className="text-xs text-[#475569]">
+                    Insira as notas de 0 a 10. A média é calculada automaticamente. Média mínima para aprovação: <strong className="text-[#0F172A]">{selectedTurma.minGrade}</strong>.
                   </p>
                 </div>
 
                 <button
                   onClick={handleSalvarNotas}
                   disabled={saving || isTurmaEncerrada}
-                  className="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-500 text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-lg shadow-emerald-900/30"
+                  className="px-5 py-2.5 bg-[#0B3B60] hover:bg-[#082A45] text-white font-bold rounded-xl text-sm transition-all flex items-center gap-2 shadow-sm"
                 >
                   <Save className="w-4 h-4" />
                   <span>{saving ? 'Gravando...' : 'Salvar Avaliações'}</span>
@@ -472,12 +475,12 @@ export default function DiarioClassePage() {
               </div>
 
               {selectedTurma.students?.length === 0 ? (
-                <p className="text-center text-slate-400 py-8">Nenhum aluno ativo nesta turma.</p>
+                <p className="text-center text-[#475569] py-8">Nenhum aluno ativo nesta turma.</p>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                   <table className="w-full text-left text-xs">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                      <tr className="bg-[#0B3B60] text-white uppercase tracking-wider">
                         <th className="py-3 px-3">Estudante</th>
                         <th className="py-3 px-3">Matrícula</th>
                         <th className="py-3 px-3 text-center w-24">Nota A1</th>
@@ -487,19 +490,19 @@ export default function DiarioClassePage() {
                         <th className="py-3 px-3 text-center w-28">Situação</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/80">
+                    <tbody className="divide-y divide-[#E2E8F0]">
                       {selectedTurma.students.map((aluno) => {
                         const studentNotas = notas[aluno.enrollmentId] || { gradeA1: '', gradeA2: '', gradeA3: '' };
                         const media = calcularMediaAluno(aluno.enrollmentId);
                         const isApproved = media !== null ? media >= selectedTurma.minGrade : false;
 
                         return (
-                          <tr key={aluno.enrollmentId} className="hover:bg-slate-950/40">
-                            <td className="py-3.5 px-3 font-semibold text-white">
+                          <tr key={aluno.enrollmentId} className="hover:bg-[#F1F5F9]">
+                            <td className="py-3.5 px-3 font-semibold text-[#0F172A]">
                               {aluno.name}
-                              <span className="block text-[11px] text-slate-400 font-normal">{aluno.email}</span>
+                              <span className="block text-[11px] text-[#475569] font-normal">{aluno.email}</span>
                             </td>
-                            <td className="py-3.5 px-3 text-slate-400 font-mono">
+                            <td className="py-3.5 px-3 text-[#475569] font-mono">
                               {aluno.matricula || '-'}
                             </td>
 
@@ -522,7 +525,7 @@ export default function DiarioClassePage() {
                                     },
                                   })
                                 }
-                                className="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-indigo-500"
+                                className="w-16 bg-white border border-[#E2E8F0] rounded-lg px-2 py-1 text-center font-bold text-[#0F172A] focus:outline-none focus:border-[#0B3B60]"
                               />
                             </td>
 
@@ -545,7 +548,7 @@ export default function DiarioClassePage() {
                                     },
                                   })
                                 }
-                                className="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-indigo-500"
+                                className="w-16 bg-white border border-[#E2E8F0] rounded-lg px-2 py-1 text-center font-bold text-[#0F172A] focus:outline-none focus:border-[#0B3B60]"
                               />
                             </td>
 
@@ -568,12 +571,12 @@ export default function DiarioClassePage() {
                                     },
                                   })
                                 }
-                                className="w-16 bg-slate-950 border border-slate-700 rounded-lg px-2 py-1 text-center font-bold text-white focus:outline-none focus:border-indigo-500"
+                                className="w-16 bg-white border border-[#E2E8F0] rounded-lg px-2 py-1 text-center font-bold text-[#0F172A] focus:outline-none focus:border-[#0B3B60]"
                               />
                             </td>
 
                             {/* Média Calculada */}
-                            <td className="py-3.5 px-3 text-center font-bold text-sm text-indigo-200">
+                            <td className="py-3.5 px-3 text-center font-extrabold text-sm text-[#0B3B60]">
                               {media !== null ? media.toFixed(1) : '-'}
                             </td>
 
@@ -583,14 +586,14 @@ export default function DiarioClassePage() {
                                 <span
                                   className={`px-2.5 py-0.5 rounded-full font-bold text-[11px] ${
                                     isApproved
-                                      ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                                      : 'bg-rose-500/20 text-rose-300 border border-rose-500/30'
+                                      ? 'bg-[#DCFCE7] text-[#166534]'
+                                      : 'bg-[#FEE2E2] text-[#991B1B]'
                                   }`}
                                 >
                                   {isApproved ? 'Apto' : 'Insuficiente'}
                                 </span>
                               ) : (
-                                <span className="text-slate-500 text-[11px]">Pendente</span>
+                                <span className="px-2.5 py-0.5 rounded-full font-bold text-[11px] bg-[#FEF3C7] text-[#92400E]">Pendente</span>
                               )}
                             </td>
                           </tr>
@@ -605,21 +608,21 @@ export default function DiarioClassePage() {
 
           {/* ABA 3: MINHAS DOAÇÕES SOLIDÁRIAS (SEM HORAS) */}
           {activeTab === 'doacoes' && (
-            <div className="bg-slate-900 border border-slate-800 rounded-3xl p-5 sm:p-6 shadow-xl space-y-6">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-800">
+            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 sm:p-6 shadow-sm space-y-6">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#E2E8F0]">
                 <div>
-                  <h3 className="text-lg font-bold text-white flex items-center gap-2">
-                    <HeartHandshake className="w-5 h-5 text-rose-400" />
+                  <h3 className="text-lg font-bold text-[#0B3B60] flex items-center gap-2">
+                    <HeartHandshake className="w-5 h-5 text-[#1D4ED8]" />
                     <span>Minhas Doações Solidárias</span>
                   </h3>
-                  <p className="text-xs text-slate-400 mt-1">
+                  <p className="text-xs text-[#475569] mt-1">
                     Como docente, suas contribuições são de caráter voluntário/solidário. As doações homologadas geram o <strong>Comprovante Oficial de Doação (Modelo 2)</strong> com hash criptográfico, sem menção a horas acadêmicas.
                   </p>
                 </div>
 
                 <Link
                   to="/registrar-doacao"
-                  className="px-4 py-2.5 bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-lg shadow-emerald-900/30 flex items-center gap-2 shrink-0 self-start sm:self-auto"
+                  className="px-4 py-2.5 bg-[#0B3B60] hover:bg-[#082A45] text-white font-bold rounded-xl text-xs sm:text-sm transition-all shadow-sm flex items-center gap-2 shrink-0 self-start sm:self-auto"
                 >
                   <Sparkles className="w-4 h-4" />
                   <span>Nova Doação Solidária</span>
@@ -627,15 +630,15 @@ export default function DiarioClassePage() {
               </div>
 
               {minhasDoacoes.length === 0 ? (
-                <div className="text-center py-12 text-slate-400">
+                <div className="text-center py-12 text-[#475569]">
                   <p className="font-medium">Nenhuma doação solidária registrada ainda.</p>
-                  <p className="text-xs text-slate-500 mt-1">Participe das campanhas ativas da FMP e acompanhe aqui seus comprovantes.</p>
+                  <p className="text-xs text-[#475569] mt-1">Participe das campanhas ativas da FMP e acompanhe aqui seus comprovantes.</p>
                 </div>
               ) : (
-                <div className="overflow-x-auto">
+                <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
                   <table className="w-full text-left text-xs sm:text-sm">
                     <thead>
-                      <tr className="border-b border-slate-800 text-slate-400 uppercase text-[11px] tracking-wider">
+                      <tr className="bg-[#0B3B60] text-white uppercase text-[11px] tracking-wider">
                         <th className="py-3 px-3">Data</th>
                         <th className="py-3 px-3">Item / Descrição</th>
                         <th className="py-3 px-3">Campanha</th>
@@ -644,7 +647,7 @@ export default function DiarioClassePage() {
                         <th className="py-3 px-3 text-right">Comprovante</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-slate-800/60 text-slate-200">
+                    <tbody className="divide-y divide-[#E2E8F0] text-[#0F172A]">
                       {minhasDoacoes.map((d) => {
                         const isApproved = d.status === 'APROVADA' || d.status === 'APPROVED';
                         const isPending = d.status === 'PENDENTE' || d.status === 'PENDING';
@@ -652,40 +655,40 @@ export default function DiarioClassePage() {
                         const hash = d.authHash || d.id;
 
                         return (
-                          <tr key={d.id} className="hover:bg-slate-800/40 transition-colors">
-                            <td className="py-3.5 px-3 text-slate-400">
+                          <tr key={d.id} className="hover:bg-[#F1F5F9] transition-colors">
+                            <td className="py-3.5 px-3 text-[#475569]">
                               {d.data || (d.createdAt ? new Date(d.createdAt).toLocaleDateString('pt-BR') : '-')}
                             </td>
-                            <td className="py-3.5 px-3 font-semibold text-white">
+                            <td className="py-3.5 px-3 font-semibold text-[#0F172A]">
                               {d.item || (d.items && d.items[0]?.description) || 'Itens diversos'}
                               {d.items && d.items.length > 1 && (
-                                <span className="text-[11px] text-slate-400 block">
+                                <span className="text-[11px] text-[#475569] block">
                                   + {d.items.length - 1} outros itens
                                 </span>
                               )}
                             </td>
-                            <td className="py-3.5 px-3 text-slate-300">
+                            <td className="py-3.5 px-3 text-[#475569]">
                               {d.campanha || d.campaign?.title || 'Campanha Solidária Geral'}
                             </td>
                             <td className="py-3.5 px-3 text-center">
                               {isApproved && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#DCFCE7] text-[#166534]">
                                   Aprovada
                                 </span>
                               )}
                               {isPending && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEF3C7] text-[#92400E]">
                                   Em Análise
                                 </span>
                               )}
                               {isRejected && (
-                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300 border border-rose-500/30">
-                                  Rejeitada
+                                <span className="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-[#FEE2E2] text-[#991B1B]">
+                                  Reprovada
                                 </span>
                               )}
                             </td>
                             <td className="py-3.5 px-3 text-center">
-                              <span className="font-mono text-[11px] text-slate-400 bg-slate-950 px-2 py-1 rounded border border-slate-800">
+                              <span className="font-mono text-[11px] text-[#0B3B60] bg-[#F1F5F9] px-2 py-1 rounded border border-[#E2E8F0]">
                                 {hash ? `${hash.substring(0, 10)}...` : '-'}
                               </span>
                             </td>
@@ -697,14 +700,14 @@ export default function DiarioClassePage() {
                                       href={`/api/v1/certificates/${hash}/pdf`}
                                       target="_blank"
                                       rel="noreferrer"
-                                      className="p-1.5 bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-300 rounded-lg transition-colors border border-indigo-500/30"
+                                      className="p-1.5 bg-[#0B3B60] hover:bg-[#082A45] text-white rounded-lg transition-colors"
                                       title="Baixar Comprovante PDF (Modelo 2 - Sem Horas)"
                                     >
                                       <Download className="w-4 h-4" />
                                     </a>
                                     <Link
                                       to={`/validar?code=${hash}`}
-                                      className="p-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition-colors border border-slate-700"
+                                      className="p-1.5 bg-white hover:bg-[#F1F5F9] text-[#1D4ED8] rounded-lg transition-colors border border-[#E2E8F0]"
                                       title="Validar Autenticidade"
                                     >
                                       <ExternalLink className="w-4 h-4" />
@@ -712,7 +715,7 @@ export default function DiarioClassePage() {
                                   </>
                                 )}
                                 {!isApproved && (
-                                  <span className="text-[11px] text-slate-500 italic">
+                                  <span className="text-[11px] text-[#475569] italic">
                                     Disponível após aprovação
                                   </span>
                                 )}

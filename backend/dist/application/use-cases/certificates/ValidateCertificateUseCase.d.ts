@@ -5,8 +5,8 @@ export declare class ValidateCertificateUseCase {
         documentType: import("@prisma/client").$Enums.DocType;
         documentTypeName: string;
         isStudent: boolean;
-        holderName: string;
-        beneficiaryName: string;
+        holderName: any;
+        beneficiaryName: any;
         holderCpfMasked: string;
         beneficiaryCpfMasked: string;
         title: string;
@@ -17,13 +17,14 @@ export declare class ValidateCertificateUseCase {
         status: string;
         details: {
             metadata: import("@prisma/client/runtime/library").JsonValue;
-            matricula: string | null;
+            matricula: any;
             role: import("@prisma/client").$Enums.UserRole;
-            courseTitle: string | undefined;
-            classroomCode: string | null | undefined;
-            instructorName: string | undefined;
+            courseTitle: any;
+            classroomCode: any;
+            instructorName: any;
             campaignTitle: string | undefined;
-            validatedByName: string | undefined;
+            validatedByName: any;
+            receivedByName: string | undefined;
             donationSummary: string[] | undefined;
             donationItemsCount: number;
             items: {
@@ -34,7 +35,6 @@ export declare class ValidateCertificateUseCase {
             }[] | undefined;
             isStudent?: undefined;
             donorRole?: undefined;
-            receivedByName?: undefined;
         };
     } | {
         isValid: boolean;

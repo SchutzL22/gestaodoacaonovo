@@ -33,14 +33,14 @@ export default function DashboardAdminPage() {
               <h3>Doações Pendentes</h3>
               <p className="stat-value text-warning">{resumo.totalPendentes}</p>
             </div>
-            <FontAwesomeIcon icon={faHourglassHalf} style={{ fontSize: '2rem', color: '#F2994A', opacity: 0.6 }} />
+            <FontAwesomeIcon icon={faHourglassHalf} style={{ fontSize: '2rem', color: '#92400E', opacity: 0.75 }} />
           </div>
           <div className="stat-card">
             <div className="stat-info">
               <h3>Horas Concedidas</h3>
               <p className="stat-value text-success">{resumo.totalHoras.toLocaleString('pt-BR')}h</p>
             </div>
-            <FontAwesomeIcon icon={faAward} style={{ fontSize: '2rem', color: '#27AE60', opacity: 0.6 }} />
+            <FontAwesomeIcon icon={faAward} style={{ fontSize: '2rem', color: '#166534', opacity: 0.75 }} />
           </div>
         </div>
       )}

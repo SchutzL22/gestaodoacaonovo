@@ -1,3 +1,10 @@
+# Arquivos de ambiente e segredos
+.env
+.env.local
+.env.*.local
+*.env
+!.env.example
+
 # Logs
 logs
 *.log
@@ -7,12 +14,18 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Dependencias, build e cache
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
 *.local
 
-# Editor directories and files
+# Arquivos gerados localmente em testes
+*.pdf
+
+# Editor / Sistema Operacional
 .vscode/*
 !.vscode/extensions.json
 .idea

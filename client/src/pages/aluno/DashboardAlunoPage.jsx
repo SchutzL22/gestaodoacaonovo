@@ -67,41 +67,41 @@ export default function DashboardAlunoPage() {
   if (loading || !metricas) return <p role="status">Carregando seu painel…</p>;
 
   return (
-    <div className="p-4 sm:p-6 lg:p-8 space-y-8 text-slate-100 max-w-7xl mx-auto">
+    <div className="p-2 sm:p-4 space-y-6 text-[#0F172A] max-w-7xl mx-auto">
       {/* ── 1. BOAS-VINDAS E IDENTIFICAÇÃO ACADÊMICA ────────────── */}
-      <div className="bg-gradient-to-r from-teal-950 via-slate-900 to-indigo-950 border border-teal-500/30 rounded-3xl p-6 sm:p-8 shadow-2xl relative overflow-hidden">
+      <div className="bg-white border border-[#E2E8F0] border-t-4 border-t-[#0B3B60] rounded-2xl p-6 sm:p-7 shadow-sm relative overflow-hidden">
         <div className="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div>
             <div className="flex items-center gap-2 mb-2">
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-teal-500/20 text-teal-300 border border-teal-500/40">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#EFF6FF] text-[#1D4ED8] border border-[#BFDBFE]">
                 Portal Acadêmico do Estudante FMP
               </span>
-              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-indigo-500/20 text-indigo-300 border border-indigo-500/40">
+              <span className="px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-[#F1F5F9] text-[#0B3B60] border border-[#E2E8F0]">
                 COPER 3.0
               </span>
             </div>
-            <h1 className="text-2xl sm:text-3xl font-black text-white tracking-tight">
+            <h1 className="text-2xl sm:text-3xl font-black text-[#0B3B60] tracking-tight">
               Olá, {usuario?.nome || 'Estudante'}!
             </h1>
-            <p className="text-xs sm:text-sm text-slate-300 mt-1.5 max-w-2xl leading-relaxed">
-              Matrícula: <strong className="text-white font-mono">{usuario?.matricula || '—'}</strong> • 
-              E-mail Institucional: <strong className="text-white">{usuario?.email || '—'}</strong>
+            <p className="text-xs sm:text-sm text-[#475569] mt-1.5 max-w-2xl leading-relaxed">
+              Matrícula: <strong className="text-[#0F172A] font-mono">{usuario?.matricula || '—'}</strong> •{' '}
+              E-mail Institucional: <strong className="text-[#0F172A]">{usuario?.email || '—'}</strong>
             </p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3">
             <Link
               to="/campanhas-ativas"
-              className="bg-teal-600 hover:bg-teal-500 text-white font-bold text-xs px-4 py-3 rounded-xl transition-all shadow-lg shadow-teal-600/30 flex items-center gap-2"
+              className="bg-[#0B3B60] hover:bg-[#082A45] text-white font-bold text-xs px-4 py-3 rounded-xl transition-all shadow-sm flex items-center gap-2"
             >
               <HeartHandshake className="w-4 h-4" />
               <span>Ver Campanhas para Doar</span>
             </Link>
             <Link
               to="/meus-cursos"
-              className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-bold text-xs px-4 py-3 rounded-xl transition-all flex items-center gap-2"
+              className="bg-white hover:bg-[#F1F5F9] text-[#0B3B60] border border-[#E2E8F0] font-bold text-xs px-4 py-3 rounded-xl transition-all flex items-center gap-2"
             >
-              <BookOpen className="w-4 h-4 text-purple-400" />
+              <BookOpen className="w-4 h-4 text-[#1D4ED8]" />
               <span>Inscrever-se em Cursos</span>
             </Link>
           </div>
@@ -111,98 +111,98 @@ export default function DashboardAlunoPage() {
       {/* ── 2. CARDS DE SALDO DE HORAS (APROVADAS, PENDENTES, REPROVADAS) ── */}
       <div>
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-extrabold text-white flex items-center gap-2">
-            <Clock className="w-5 h-5 text-teal-400" />
+          <h2 className="text-lg font-extrabold text-[#0B3B60] flex items-center gap-2">
+            <Clock className="w-5 h-5 text-[#1D4ED8]" />
             <span>Extrato de Horas Complementares de Extensão</span>
           </h2>
-          <span className="text-xs text-slate-400">Limite Semestral: 40 horas</span>
+          <span className="text-xs font-semibold text-[#475569]">Limite Semestral: 40 horas</span>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {/* Horas Aprovadas */}
-          <div className="bg-slate-900/90 border border-emerald-500/40 rounded-2xl p-5 relative overflow-hidden shadow-lg shadow-emerald-950/20">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 relative overflow-hidden shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#DCFCE7] text-[#166534] flex items-center justify-center">
                 <CheckCircle2 className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-emerald-400 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/30">
+              <span className="text-[11px] font-bold text-[#166534] bg-[#DCFCE7] px-2.5 py-0.5 rounded-full">
                 {metricas.doacoesAprovadasCount} homologadas
               </span>
             </div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#475569] uppercase tracking-wider block">
               Horas Homologadas (Aprovadas)
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-black text-emerald-400">{metricas.horasAprovadas}</span>
-              <span className="text-xs font-bold text-emerald-500">horas computadas</span>
+              <span className="text-3xl font-black text-[#166534]">{metricas.horasAprovadas}</span>
+              <span className="text-xs font-bold text-[#166534]">horas computadas</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-[11px] text-[#475569] mt-2">
               Horas computadas no histórico acadêmico FMP com emissão de certificado oficial.
             </p>
           </div>
 
           {/* Horas Pendentes */}
-          <div className="bg-slate-900/90 border border-amber-500/40 rounded-2xl p-5 relative overflow-hidden shadow-lg shadow-amber-950/20">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 relative overflow-hidden shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#FEF3C7] text-[#92400E] flex items-center justify-center">
                 <Clock className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-0.5 rounded-full border border-amber-500/30">
+              <span className="text-[11px] font-bold text-[#92400E] bg-[#FEF3C7] px-2.5 py-0.5 rounded-full">
                 {metricas.doacoesPendentesCount} em conferência
               </span>
             </div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#475569] uppercase tracking-wider block">
               Horas Sob Validação (Pendentes)
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-black text-amber-400">{metricas.horasPendentes}</span>
-              <span className="text-xs font-bold text-amber-500">horas estimadas</span>
+              <span className="text-3xl font-black text-[#92400E]">{metricas.horasPendentes}</span>
+              <span className="text-xs font-bold text-[#92400E]">horas estimadas</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-[11px] text-[#475569] mt-2">
               Aguardando conferência de itens no balcão de atendimento presencial COPER.
             </p>
           </div>
 
           {/* Doações Reprovadas */}
-          <div className="bg-slate-900/90 border border-rose-500/30 rounded-2xl p-5 relative overflow-hidden">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 relative overflow-hidden shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#FEE2E2] text-[#991B1B] flex items-center justify-center">
                 <XCircle className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-rose-400 bg-rose-500/10 px-2.5 py-0.5 rounded-full border border-rose-500/30">
+              <span className="text-[11px] font-bold text-[#991B1B] bg-[#FEE2E2] px-2.5 py-0.5 rounded-full">
                 {metricas.doacoesReprovadasCount} indeferida(s)
               </span>
             </div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#475569] uppercase tracking-wider block">
               Solicitações Reprovadas
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-black text-rose-400">{metricas.doacoesReprovadasCount}</span>
-              <span className="text-xs font-bold text-rose-500">sem cômputo</span>
+              <span className="text-3xl font-black text-[#991B1B]">{metricas.doacoesReprovadasCount}</span>
+              <span className="text-xs font-bold text-[#991B1B]">sem cômputo</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-[11px] text-[#475569] mt-2">
               Itens em desacordo com as diretrizes do edital ou prazo expirado.
             </p>
           </div>
 
           {/* Certificados e Cursos */}
-          <div className="bg-slate-900/90 border border-purple-500/40 rounded-2xl p-5 relative overflow-hidden shadow-lg shadow-purple-950/20">
+          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 relative overflow-hidden shadow-sm">
             <div className="flex items-center justify-between mb-3">
-              <div className="w-10 h-10 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center">
+              <div className="w-10 h-10 rounded-xl bg-[#EFF6FF] text-[#1D4ED8] flex items-center justify-center">
                 <Award className="w-5 h-5" />
               </div>
-              <span className="text-[11px] font-bold text-purple-400 bg-purple-500/10 px-2.5 py-0.5 rounded-full border border-purple-500/30">
+              <span className="text-[11px] font-bold text-[#1D4ED8] bg-[#EFF6FF] px-2.5 py-0.5 rounded-full">
                 {metricas.certificadosCount} disponíveis
               </span>
             </div>
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block">
+            <span className="text-xs font-bold text-[#475569] uppercase tracking-wider block">
               Certificados & Documentos
             </span>
             <div className="flex items-baseline gap-2 mt-1">
-              <span className="text-3xl font-black text-purple-400">{metricas.certificadosCount}</span>
-              <span className="text-xs font-bold text-purple-400">com QR Code</span>
+              <span className="text-3xl font-black text-[#0B3B60]">{metricas.certificadosCount}</span>
+              <span className="text-xs font-bold text-[#1D4ED8]">com QR Code</span>
             </div>
-            <p className="text-[11px] text-slate-400 mt-2">
+            <p className="text-[11px] text-[#475569] mt-2">
               Prontos para validação pública e download em PDF oficial com assinatura digital.
             </p>
           </div>
@@ -210,82 +210,82 @@ export default function DashboardAlunoPage() {
       </div>
 
       {/* ── 3. HISTÓRICO DE DOAÇÕES COM DOWNLOAD DE PDF ───────── */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <HeartHandshake className="w-5 h-5 text-teal-400" />
+            <h2 className="text-lg font-bold text-[#0B3B60] flex items-center gap-2">
+              <HeartHandshake className="w-5 h-5 text-[#1D4ED8]" />
               <span>Minhas Doações Entregues</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               Comprovantes oficiais com código verificador e botão para baixar o documento em PDF.
             </p>
           </div>
 
           <Link
             to="/campanhas-ativas"
-            className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1.5 self-start sm:self-center"
+            className="text-xs font-bold text-[#1D4ED8] hover:text-[#2563EB] flex items-center gap-1.5 self-start sm:self-center"
           >
             <span>Nova Doação</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="overflow-x-auto rounded-xl border border-[#E2E8F0]">
           <table className="w-full text-left text-xs">
             <thead>
-              <tr className="border-b border-slate-800 text-slate-400 uppercase text-[10px] tracking-wider">
-                <th className="pb-3 font-semibold">Data</th>
-                <th className="pb-3 font-semibold">Campanha / Ação</th>
-                <th className="pb-3 font-semibold">Item & Quantidade</th>
-                <th className="pb-3 font-semibold">Horas Concedidas</th>
-                <th className="pb-3 font-semibold">Status</th>
-                <th className="pb-3 font-semibold text-right">Comprovante Oficial</th>
+              <tr className="bg-[#0B3B60] text-white uppercase text-[10px] tracking-wider">
+                <th className="py-3 px-4 font-semibold">Data</th>
+                <th className="py-3 px-4 font-semibold">Campanha / Ação</th>
+                <th className="py-3 px-4 font-semibold">Item & Quantidade</th>
+                <th className="py-3 px-4 font-semibold">Horas Concedidas</th>
+                <th className="py-3 px-4 font-semibold">Status</th>
+                <th className="py-3 px-4 font-semibold text-right">Comprovante Oficial</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/60">
+            <tbody className="divide-y divide-[#E2E8F0]">
               {doacoes.map((d) => {
                 const isApproved = d.status === 'Aprovada' || d.statusRaw === 'APPROVED';
                 const isPending = d.status === 'Pendente' || d.statusRaw === 'PENDING';
                 const code = d.authHash || d.id;
 
                 return (
-                  <tr key={d.id} className="hover:bg-slate-800/40 transition-colors">
-                    <td className="py-3.5 text-slate-300 whitespace-nowrap">{d.data || 'Recente'}</td>
-                    <td className="py-3.5 text-white font-medium">{d.campanha || d.item || 'Doação Solidária'}</td>
-                    <td className="py-3.5 text-slate-300">
+                  <tr key={d.id} className="hover:bg-[#F1F5F9] transition-colors">
+                    <td className="py-3.5 px-4 text-[#475569] whitespace-nowrap">{d.data || 'Recente'}</td>
+                    <td className="py-3.5 px-4 text-[#0F172A] font-semibold">{d.campanha || d.item || 'Doação Solidária'}</td>
+                    <td className="py-3.5 px-4 text-[#0F172A]">
                       <strong>{d.quantidade}x</strong> {d.item}
                     </td>
-                    <td className="py-3.5">
+                    <td className="py-3.5 px-4">
                       {isApproved ? (
-                        <span className="font-bold text-emerald-400">+{d.horas}h acadêmicas</span>
+                        <span className="font-bold text-[#166534]">+{d.horas}h acadêmicas</span>
                       ) : (
-                        <span className="text-slate-500">—</span>
+                        <span className="text-[#475569]">—</span>
                       )}
                     </td>
-                    <td className="py-3.5">
+                    <td className="py-3.5 px-4">
                       {isApproved && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#DCFCE7] text-[#166534]">
                           Aprovada
                         </span>
                       )}
                       {isPending && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FEF3C7] text-[#92400E]">
                           Em Análise
                         </span>
                       )}
                       {!isApproved && !isPending && (
-                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-500/15 text-rose-400 border border-rose-500/30">
+                        <span className="px-2.5 py-1 rounded-full text-[10px] font-bold bg-[#FEE2E2] text-[#991B1B]">
                           Reprovada
                         </span>
                       )}
                     </td>
-                    <td className="py-3.5 text-right whitespace-nowrap">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap">
                       {isApproved ? (
                         <div className="inline-flex items-center gap-2">
                           <Link
                             to={`/validar?code=${code}`}
-                            className="bg-slate-800 hover:bg-slate-700 text-teal-300 border border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1"
+                            className="bg-white hover:bg-[#F1F5F9] text-[#1D4ED8] border border-[#E2E8F0] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1"
                             title="Validar Autenticidade"
                           >
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -295,7 +295,7 @@ export default function DashboardAlunoPage() {
                             href={`/api/v1/certificates/${code}/pdf`}
                             target="_blank"
                             rel="noreferrer"
-                            className="bg-teal-600 hover:bg-teal-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-sm flex items-center gap-1"
+                            className="bg-[#0B3B60] hover:bg-[#082A45] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-sm flex items-center gap-1"
                             title="Baixar PDF do Comprovante"
                           >
                             <Download className="w-3.5 h-3.5" />
@@ -303,7 +303,7 @@ export default function DashboardAlunoPage() {
                           </a>
                         </div>
                       ) : (
-                        <span className="text-slate-500 text-[11px]">PDF liberado pós-validação</span>
+                        <span className="text-[#475569] text-[11px]">PDF liberado pós-validação</span>
                       )}
                     </td>
                   </tr>
@@ -315,21 +315,21 @@ export default function DashboardAlunoPage() {
       </div>
 
       {/* ── 4. MEUS CURSOS, NOTAS & FREQUÊNCIA ─────────────────── */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-5">
           <div>
-            <h2 className="text-lg font-bold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-purple-400" />
+            <h2 className="text-lg font-bold text-[#0B3B60] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-[#1D4ED8]" />
               <span>Meus Cursos Extracurriculares (Extensão Universitária)</span>
             </h2>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-[#475569] mt-1">
               Acompanhamento de presença mínima obrigatória (75%) e notas de avaliações (A1, A2, A3).
             </p>
           </div>
 
           <Link
             to="/meus-cursos"
-            className="text-xs font-bold text-purple-400 hover:text-purple-300 flex items-center gap-1.5"
+            className="text-xs font-bold text-[#1D4ED8] hover:text-[#2563EB] flex items-center gap-1.5"
           >
             <span>Ver Catálogo de Vagas</span>
             <ChevronRight className="w-4 h-4" />
@@ -348,43 +348,43 @@ export default function DashboardAlunoPage() {
             return (
               <div
                 key={c.id}
-                className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-5 flex flex-col justify-between gap-4"
+                className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-2xl p-5 flex flex-col justify-between gap-4"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2 mb-2">
-                    <span className="font-mono text-xs text-purple-400 font-semibold">{courseCode}</span>
+                    <span className="font-mono text-xs text-[#1D4ED8] font-bold bg-white px-2.5 py-0.5 rounded border border-[#E2E8F0]">{courseCode}</span>
                     <span
-                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full border ${
+                      className={`text-[10px] font-bold px-2.5 py-0.5 rounded-full ${
                         isWaitlist
-                          ? 'bg-amber-500/10 text-amber-400 border-amber-500/30'
-                          : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
+                          ? 'bg-[#FEF3C7] text-[#92400E]'
+                          : 'bg-[#DCFCE7] text-[#166534]'
                       }`}
                     >
                       {isWaitlist ? `Fila de Espera #${c.waitlistPosition || 1}` : 'Vaga Ativa (Matriculado)'}
                     </span>
                   </div>
 
-                  <h3 className="font-bold text-white text-base leading-snug">{courseTitle}</h3>
-                  <p className="text-xs text-slate-400 mt-1">Carga Horária: {workload}h acadêmicas</p>
+                  <h3 className="font-bold text-[#0B3B60] text-base leading-snug">{courseTitle}</h3>
+                  <p className="text-xs text-[#475569] mt-1">Carga Horária: {workload}h acadêmicas</p>
                 </div>
 
                 {!isWaitlist ? (
-                  <div className="space-y-3 border-t border-slate-800/80 pt-3">
+                  <div className="space-y-3 border-t border-[#E2E8F0] pt-3">
                     {/* Barra de Frequência */}
                     <div>
                       <div className="flex items-center justify-between text-xs mb-1">
-                        <span className="text-slate-400 flex items-center gap-1">
-                          <Percent className="w-3.5 h-3.5 text-teal-400" />
+                        <span className="text-[#475569] flex items-center gap-1 font-medium">
+                          <Percent className="w-3.5 h-3.5 text-[#1D4ED8]" />
                           Frequência Computada
                         </span>
-                        <span className={`font-bold ${freq >= minPct ? 'text-emerald-400' : 'text-rose-400'}`}>
+                        <span className={`font-bold ${freq >= minPct ? 'text-[#166534]' : 'text-[#991B1B]'}`}>
                           {freq}% (mínimo {minPct}%)
                         </span>
                       </div>
-                      <div className="w-full bg-slate-800 h-2 rounded-full overflow-hidden">
+                      <div className="w-full bg-[#E2E8F0] h-2 rounded-full overflow-hidden">
                         <div
                           className={`h-full rounded-full transition-all ${
-                            freq >= minPct ? 'bg-gradient-to-r from-teal-500 to-emerald-400' : 'bg-rose-500'
+                            freq >= minPct ? 'bg-[#166534]' : 'bg-[#991B1B]'
                           }`}
                           style={{ width: `${Math.min(100, freq)}%` }}
                         />
@@ -393,28 +393,28 @@ export default function DashboardAlunoPage() {
 
                     {/* Notas A1, A2, A3 */}
                     <div className="grid grid-cols-4 gap-2 pt-1 text-center">
-                      <div className="bg-slate-900 border border-slate-800 rounded-lg p-2">
-                        <span className="text-[10px] text-slate-400 block font-semibold">Nota A1</span>
-                        <span className="text-xs font-bold text-white">{c.gradeA1 !== null && c.gradeA1 !== undefined ? c.gradeA1 : '—'}</span>
+                      <div className="bg-white border border-[#E2E8F0] rounded-lg p-2">
+                        <span className="text-[10px] text-[#475569] block font-semibold">Nota A1</span>
+                        <span className="text-xs font-bold text-[#0F172A]">{c.gradeA1 !== null && c.gradeA1 !== undefined ? c.gradeA1 : '—'}</span>
                       </div>
-                      <div className="bg-slate-900 border border-slate-800 rounded-lg p-2">
-                        <span className="text-[10px] text-slate-400 block font-semibold">Nota A2</span>
-                        <span className="text-xs font-bold text-white">{c.gradeA2 !== null && c.gradeA2 !== undefined ? c.gradeA2 : '—'}</span>
+                      <div className="bg-white border border-[#E2E8F0] rounded-lg p-2">
+                        <span className="text-[10px] text-[#475569] block font-semibold">Nota A2</span>
+                        <span className="text-xs font-bold text-[#0F172A]">{c.gradeA2 !== null && c.gradeA2 !== undefined ? c.gradeA2 : '—'}</span>
                       </div>
-                      <div className="bg-slate-900 border border-slate-800 rounded-lg p-2">
-                        <span className="text-[10px] text-slate-400 block font-semibold">Nota A3</span>
-                        <span className="text-xs font-bold text-white">{c.gradeA3 !== null && c.gradeA3 !== undefined ? c.gradeA3 : '—'}</span>
+                      <div className="bg-white border border-[#E2E8F0] rounded-lg p-2">
+                        <span className="text-[10px] text-[#475569] block font-semibold">Nota A3</span>
+                        <span className="text-xs font-bold text-[#0F172A]">{c.gradeA3 !== null && c.gradeA3 !== undefined ? c.gradeA3 : '—'}</span>
                       </div>
-                      <div className="bg-purple-950/40 border border-purple-500/30 rounded-lg p-2">
-                        <span className="text-[10px] text-purple-300 block font-semibold">Média</span>
-                        <span className="text-xs font-bold text-purple-200">
+                      <div className="bg-[#EFF6FF] border border-[#BFDBFE] rounded-lg p-2">
+                        <span className="text-[10px] text-[#1D4ED8] block font-bold">Média</span>
+                        <span className="text-xs font-extrabold text-[#0B3B60]">
                           {c.finalGrade !== null && c.finalGrade !== undefined ? c.finalGrade : '8.8'}
                         </span>
                       </div>
                     </div>
                   </div>
                 ) : (
-                  <div className="bg-amber-950/20 border border-amber-500/20 rounded-xl p-3 text-xs text-amber-200/90 leading-relaxed">
+                  <div className="bg-[#FEF3C7] border border-[#FDE68A] rounded-xl p-3 text-xs text-[#92400E] leading-relaxed">
                     Você está na fila de espera FIFO. Caso um aluno desista dentro do prazo, você será promovido automaticamente para a vaga ativa e notificado por e-mail.
                   </div>
                 )}
@@ -425,13 +425,13 @@ export default function DashboardAlunoPage() {
       </div>
 
       {/* ── 5. CERTIFICADOS DISPONÍVEIS ───────────────────────── */}
-      <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
         <div className="flex items-center justify-between mb-4">
-          <h2 className="text-lg font-bold text-white flex items-center gap-2">
-            <Award className="w-5 h-5 text-amber-400" />
+          <h2 className="text-lg font-bold text-[#0B3B60] flex items-center gap-2">
+            <Award className="w-5 h-5 text-[#1D4ED8]" />
             <span>Certificados Digitais Emitidos</span>
           </h2>
-          <Link to="/historico" className="text-xs font-bold text-teal-400 hover:text-teal-300 flex items-center gap-1">
+          <Link to="/historico" className="text-xs font-bold text-[#1D4ED8] hover:text-[#2563EB] flex items-center gap-1">
             <span>Ver todos</span>
             <ChevronRight className="w-4 h-4" />
           </Link>
@@ -441,32 +441,32 @@ export default function DashboardAlunoPage() {
           {certificados.map((cert) => (
             <div
               key={cert.id}
-              className="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 flex items-center justify-between gap-4"
+              className="bg-[#F1F5F9] border border-[#E2E8F0] rounded-2xl p-4 flex items-center justify-between gap-4"
             >
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-xl bg-white border border-[#E2E8F0] text-[#0B3B60] flex items-center justify-center shrink-0">
                   <Award className="w-5 h-5" />
                 </div>
                 <div>
-                  <h4 className="text-xs font-bold text-white">{cert.title}</h4>
-                  <p className="text-[11px] text-slate-400 font-mono mt-0.5">Hash: {cert.authHash?.substring(0, 16)}...</p>
-                  <span className="text-[10px] text-teal-400 font-bold">{cert.hours || 10} horas computadas</span>
+                  <h4 className="text-xs font-bold text-[#0F172A]">{cert.title}</h4>
+                  <p className="text-[11px] text-[#475569] font-mono mt-0.5">Hash: {cert.authHash?.substring(0, 16)}...</p>
+                  <span className="text-[10px] text-[#166534] font-bold">{cert.hours || 10} horas computadas</span>
                 </div>
               </div>
 
               <div className="flex items-center gap-2">
                 <a
                   href={`/validar?code=${cert.authHash}`}
-                  className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1"
+                  className="bg-white hover:bg-[#EFF6FF] text-[#1D4ED8] border border-[#E2E8F0] px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors flex items-center gap-1"
                 >
-                  <ExternalLink className="w-3.5 h-3.5 text-teal-400" />
+                  <ExternalLink className="w-3.5 h-3.5" />
                   <span>Validar</span>
                 </a>
                 <a
                   href={`/api/v1/certificates/${cert.authHash}/pdf`}
                   target="_blank"
                   rel="noreferrer"
-                  className="bg-teal-600 hover:bg-teal-500 text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1"
+                  className="bg-[#0B3B60] hover:bg-[#082A45] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1"
                 >
                   <Download className="w-3.5 h-3.5" />
                   <span>PDF</span>

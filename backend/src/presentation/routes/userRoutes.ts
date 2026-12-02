@@ -13,7 +13,9 @@ router.use(authMiddleware);
 router.get('/', requireRoles(Role.COPER), async (req: Request, res: Response, next: NextFunction) => {
   try {
     const { role, search, page = 1, limit = 20 } = req.query;
-    const skip = (Number(page) - 1) * Number(limit);
+    const pageNum = Math.max(1, Number(page) || 1);
+    const limitNum = Math.min(200, Math.max(1, Number(limit) || 20));
+    const skip = (pageNum - 1) * limitNum;
     const where: any = {};
     if (role) where.role = role;
     if (search) {
@@ -21,13 +23,14 @@ router.get('/', requireRoles(Role.COPER), async (req: Request, res: Response, ne
         { name: { contains: String(search), mode: 'insensitive' } },
         { email: { contains: String(search), mode: 'insensitive' } },
         { cpf: { contains: String(search) } },
+        { matricula: { contains: String(search), mode: 'insensitive' } },
       ];
     }
     const [users, total] = await Promise.all([
       prisma.user.findMany({
         where,
         skip,
-        take: Number(limit),
+        take: limitNum,
         orderBy: { name: 'asc' },
         select: {
           id: true,
@@ -51,10 +54,10 @@ router.get('/', requireRoles(Role.COPER), async (req: Request, res: Response, ne
       data: {
         users,
         pagination: {
-          page: Number(page),
-          limit: Number(limit),
+          page: pageNum,
+          limit: limitNum,
           total,
-          totalPages: Math.ceil(total / Number(limit)),
+          totalPages: Math.ceil(total / limitNum),
         },
       },
     });

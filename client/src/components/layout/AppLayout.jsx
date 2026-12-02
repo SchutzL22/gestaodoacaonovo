@@ -229,10 +229,10 @@ export default function AppLayout() {
                   left: 0,
                   right: 0,
                   marginTop: '8px',
-                  background: 'linear-gradient(180deg, #06192d 0%, #031020 100%)',
-                  border: '1px solid #1A5282',
+                  background: '#FFFFFF',
+                  border: '1px solid #E2E8F0',
                   borderRadius: '12px',
-                  boxShadow: '0 20px 35px -5px rgba(0, 0, 0, 0.7), 0 0 15px rgba(33, 150, 243, 0.2)',
+                  boxShadow: '0 16px 32px -8px rgba(11, 59, 96, 0.18)',
                   zIndex: 1000,
                   maxHeight: '400px',
                   overflowY: 'auto',
@@ -242,8 +242,8 @@ export default function AppLayout() {
                 {/* Alunos */}
                 {searchResults.students?.length > 0 && (
                   <div style={{ padding: '4px 12px 8px' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#38bdf8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      🎓 Estudantes ({searchResults.students.length})
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B3B60', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Estudantes ({searchResults.students.length})
                     </span>
                     {searchResults.students.map(s => (
                       <div
@@ -266,14 +266,14 @@ export default function AppLayout() {
                           transition: 'background 0.2s',
                           marginTop: '4px',
                         }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(56, 189, 248, 0.12)'}
+                        onMouseEnter={e => e.currentTarget.style.background = '#F1F5F9'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                       >
                         <div>
-                          <strong style={{ fontSize: '0.85rem', color: '#f8fafc', display: 'block' }}>{s.name}</strong>
-                          <span style={{ fontSize: '0.76rem', color: '#94a3b8' }}>Matrícula: {s.matricula || 'Sem matrícula'} • {s.email}</span>
+                          <strong style={{ fontSize: '0.85rem', color: '#0F172A', display: 'block' }}>{s.name}</strong>
+                          <span style={{ fontSize: '0.76rem', color: '#475569' }}>Matrícula: {s.matricula || 'Sem matrícula'} • {s.email}</span>
                         </div>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#34d399', background: 'rgba(16, 185, 129, 0.15)', padding: '2px 8px', borderRadius: '6px' }}>
+                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: '#166534', background: '#DCFCE7', padding: '2px 8px', borderRadius: '99px' }}>
                           {s.totalHoursEarned || 0}h
                         </span>
                       </div>
@@ -283,9 +283,9 @@ export default function AppLayout() {
 
                 {/* Campanhas */}
                 {searchResults.campaigns?.length > 0 && (
-                  <div style={{ padding: '8px 12px', borderTop: searchResults.students?.length > 0 ? '1px solid rgba(255,255,255,0.08)' : 'none' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#a855f7', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      📢 Campanhas ({searchResults.campaigns.length})
+                  <div style={{ padding: '8px 12px', borderTop: searchResults.students?.length > 0 ? '1px solid #E2E8F0' : 'none' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#1D4ED8', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Campanhas ({searchResults.campaigns.length})
                     </span>
                     {searchResults.campaigns.map(c => (
                       <div
@@ -305,12 +305,12 @@ export default function AppLayout() {
                           gap: '8px',
                           marginTop: '4px',
                         }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(168, 85, 247, 0.12)'}
+                        onMouseEnter={e => e.currentTarget.style.background = '#F1F5F9'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                       >
-                        <strong style={{ fontSize: '0.85rem', color: '#f8fafc' }}>{c.title}</strong>
+                        <strong style={{ fontSize: '0.85rem', color: '#0F172A' }}>{c.title}</strong>
                         {c.isUrgent && (
-                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#f87171', background: 'rgba(239, 68, 68, 0.15)', padding: '2px 6px', borderRadius: '4px' }}>
+                          <span style={{ fontSize: '0.7rem', fontWeight: 800, color: '#991B1B', background: '#FEE2E2', padding: '2px 8px', borderRadius: '99px' }}>
                             URGENTE
                           </span>
                         )}
@@ -321,9 +321,9 @@ export default function AppLayout() {
 
                 {/* Doações */}
                 {searchResults.donations?.length > 0 && (
-                  <div style={{ padding: '8px 12px', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#34d399', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
-                      🎁 Doações Recentes ({searchResults.donations.length})
+                  <div style={{ padding: '8px 12px', borderTop: '1px solid #E2E8F0' }}>
+                    <span style={{ fontSize: '0.72rem', fontWeight: 800, color: '#0B3B60', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
+                      Doações Recentes ({searchResults.donations.length})
                     </span>
                     {searchResults.donations.map(d => (
                       <div
@@ -343,14 +343,23 @@ export default function AppLayout() {
                           gap: '8px',
                           marginTop: '4px',
                         }}
-                        onMouseEnter={e => e.currentTarget.style.background = 'rgba(52, 211, 153, 0.12)'}
+                        onMouseEnter={e => e.currentTarget.style.background = '#F1F5F9'}
                         onMouseLeave={e => e.currentTarget.style.background = 'transparent'}
                       >
                         <div>
-                          <strong style={{ fontSize: '0.85rem', color: '#f8fafc', display: 'block' }}>{d.donorName}</strong>
-                          <span style={{ fontSize: '0.76rem', color: '#94a3b8' }}>{d.item} • Hash: {d.authHash.substring(0, 8)}...</span>
+                          <strong style={{ fontSize: '0.85rem', color: '#0F172A', display: 'block' }}>{d.donorName}</strong>
+                          <span style={{ fontSize: '0.76rem', color: '#475569' }}>{d.item} • Hash: {d.authHash.substring(0, 8)}...</span>
                         </div>
-                        <span style={{ fontSize: '0.75rem', fontWeight: 700, color: d.status === 'APPROVED' ? '#34d399' : '#f59e0b' }}>
+                        <span
+                          style={{
+                            fontSize: '0.72rem',
+                            fontWeight: 700,
+                            padding: '2px 8px',
+                            borderRadius: '99px',
+                            background: d.status === 'APPROVED' ? '#DCFCE7' : d.status === 'REJECTED' ? '#FEE2E2' : '#FEF3C7',
+                            color: d.status === 'APPROVED' ? '#166534' : d.status === 'REJECTED' ? '#991B1B' : '#92400E',
+                          }}
+                        >
                           {d.status === 'APPROVED' ? 'Aprovada' : d.status === 'REJECTED' ? 'Reprovada' : 'Pendente'}
                         </span>
                       </div>
@@ -360,7 +369,7 @@ export default function AppLayout() {
 
                 {/* Sem resultados */}
                 {searchResults.students?.length === 0 && searchResults.campaigns?.length === 0 && searchResults.donations?.length === 0 && !searchLoading && (
-                  <div style={{ padding: '16px', textAlign: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
+                  <div style={{ padding: '16px', textAlign: 'center', color: '#475569', fontSize: '0.85rem' }}>
                     Nenhum aluno, campanha ou doação encontrado para "{searchQuery}".
                   </div>
                 )}

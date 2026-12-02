@@ -28,6 +28,16 @@ const donation_dto_js_1 = require("../../dtos/donation.dto.js");
             const pastEnd = new Date(pastStart.getTime() + 60 * 24 * 60 * 60 * 1000);
             (0, vitest_1.expect)(() => (0, reportRoutes_js_1.validatePeriod)(pastStart, pastEnd)).toThrow(/RN10.*mais de 1 ano/i);
         });
+        (0, vitest_1.it)('deve incluir o dia inteiro ao interpretar endDate YYYY-MM-DD (evita excluir doações do mesmo dia)', () => {
+            const { parsedStart, parsedEnd } = (0, reportRoutes_js_1.parsePeriod)('2026-12-01', '2026-12-02');
+            (0, vitest_1.expect)(parsedStart.toISOString()).toBe('2026-12-01T00:00:00.000Z');
+            (0, vitest_1.expect)(parsedEnd.toISOString()).toBe('2026-12-02T23:59:59.999Z');
+        });
+        (0, vitest_1.it)('deve rejeitar período invertido (data inicial posterior à data final)', () => {
+            const end = new Date();
+            const start = new Date(end.getTime() + 2 * 24 * 60 * 60 * 1000);
+            (0, vitest_1.expect)(() => (0, reportRoutes_js_1.validatePeriod)(start, end)).toThrow(/posterior/i);
+        });
     });
     (0, vitest_1.describe)('Validação de Parâmetros de Filtro (reportFilterSchema com campaignId)', () => {
         (0, vitest_1.it)('deve aceitar filtro completo com campaignId, datas e status', () => {

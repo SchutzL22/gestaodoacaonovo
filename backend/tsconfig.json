@@ -15,6 +15,7 @@
     "removeComments": true,
     "ignoreDeprecations": "5.0",
     "baseUrl": ".",
+    "typeRoots": ["./node_modules/@types"],
     "paths": {
       "@domain/*": ["src/domain/*"],
       "@application/*": ["src/application/*"],

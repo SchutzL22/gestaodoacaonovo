@@ -22,13 +22,13 @@ function fmt(dateStr) {
 
 const STATUS_BADGE = {
   'ACTIVE':    <span className="badge badge-success">Ativa</span>,
-  'FUTURE':    <span className="badge" style={{ background: 'var(--blue-soft,#1e3a5f)', color: '#7dd3fc' }}>Futura</span>,
-  'CLOSED':    <span className="badge badge-muted">Encerrada</span>,
+  'FUTURE':    <span className="badge badge-warning">Futura</span>,
+  'CLOSED':    <span className="badge badge-danger">Encerrada</span>,
   // legado
   'Ativa':     <span className="badge badge-success">Ativa</span>,
-  'Futura':    <span className="badge" style={{ background: 'var(--blue-soft,#1e3a5f)', color: '#7dd3fc' }}>Futura</span>,
+  'Futura':    <span className="badge badge-warning">Futura</span>,
   'Urgente':   <span className="badge badge-danger">Urgente</span>,
-  'Encerrada': <span className="badge badge-muted">Encerrada</span>,
+  'Encerrada': <span className="badge badge-danger">Encerrada</span>,
 };
 
 const URGENCIA_BADGE = {
