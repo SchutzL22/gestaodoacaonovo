@@ -1,8 +1,19 @@
 import axios from 'axios';
 
+export const API_BASE_URL = (import.meta.env.VITE_API_URL || '/api').replace(/\/+$/, '');
+
+export function apiUrl(path) {
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return `${API_BASE_URL}${normalized}`;
+}
+
+export function certificatePdfUrl(code) {
+  return apiUrl(`/certificates/${encodeURIComponent(code)}/pdf`);
+}
+
 // ── Cliente Axios configurado para o COPER 3.0 ──────────────────────────────
 const api = axios.create({
-  baseURL: import.meta.env.VITE_API_URL || '/api',
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 });
 
@@ -49,7 +60,7 @@ api.interceptors.response.use(
     if (req.headers.Authorization === `Bearer ${session.accessToken}`) {
       const token = session.refreshToken;
       if (pendingRefresh?.token !== token) {
-        const promise = axios.post('/api/auth/refresh', { refreshToken: token })
+        const promise = axios.post(apiUrl('/auth/refresh'), { refreshToken: token })
           .then(({ data }) => {
             const current = getSessao();
             if (current?.refreshToken !== token) throw error;

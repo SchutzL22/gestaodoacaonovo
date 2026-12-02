@@ -451,5 +451,98 @@ describe('Suíte de Testes Automatizados — Doações e Certificados (doacoes.t
         data: { totalHoursEarned: saldoAnterior, semesterHoursLimit: limiteSemestralAnterior },
       });
     });
+
+    it('deve aceitar 0,5 kg em campanha de 1 h/kg gerando 0,5 h na doação e no comprovante, e continuar bloqueando zero e negativos', async () => {
+      const saldoAnterior = alunoAtivo.totalHoursEarned ?? 0;
+
+      const campPesoRes = await request(app)
+        .post('/api/campaigns')
+        .set('Authorization', `Bearer ${coperToken}`)
+        .send({
+          title: `Campanha Peso Fracionado ${Date.now()}`,
+          description: 'Teste com doação por peso menor que 1 kg (0,5 kg).',
+          startDate: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+          endDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(),
+          donationUnit: 'kg',
+          hoursPerUnit: 1,
+          hoursLimit: 30,
+        });
+
+      expect(campPesoRes.status).toBe(201);
+      const campPeso = campPesoRes.body.data.campaign;
+
+      // Bloqueia zero e negativos em /api/donations e /api/doacoes
+      const zeroRes = await request(app)
+        .post('/api/donations')
+        .set('Authorization', `Bearer ${alunoToken}`)
+        .send({
+          campaignId: campPeso.id,
+          items: [{ description: 'Feijão Preto', category: 'ALIMENTOS', quantity: 0 }],
+        });
+      expect(zeroRes.status).toBe(400);
+
+      const negRes = await request(app)
+        .post('/api/donations')
+        .set('Authorization', `Bearer ${alunoToken}`)
+        .send({
+          campaignId: campPeso.id,
+          items: [{ description: 'Feijão Preto', category: 'ALIMENTOS', quantity: -0.5 }],
+        });
+      expect(negRes.status).toBe(400);
+
+      const legacyZeroRes = await request(app)
+        .post('/api/doacoes')
+        .set('Authorization', `Bearer ${coperToken}`)
+        .field('campanhaId', campPeso.id)
+        .field('tipoItem', 'Arroz')
+        .field('categoria', 'ALIMENTOS')
+        .field('quantidade', '0');
+      expect(legacyZeroRes.status).toBe(400);
+
+      // Aceita 0,5 kg
+      const createHalfRes = await request(app)
+        .post('/api/donations')
+        .set('Authorization', `Bearer ${alunoToken}`)
+        .send({
+          campaignId: campPeso.id,
+          items: [{ description: 'Café em Pó', category: 'ALIMENTOS', quantity: 0.5 }],
+        });
+
+      expect(createHalfRes.status).toBe(201);
+      const donationHalf = createHalfRes.body.data.donation;
+      expect(donationHalf.items[0].quantity).toBe(0.5);
+      expect(donationHalf.items[0].unit).toBe('kg');
+
+      // COPER aprova sem enviar hoursEarned -> 0,5 kg × 1 h/kg = 0,5 h
+      const valHalfRes = await request(app)
+        .patch(`/api/donations/${donationHalf.id}/validate`)
+        .set('Authorization', `Bearer ${coperToken}`)
+        .send({ status: DonationStatus.APPROVED });
+
+      expect(valHalfRes.status).toBe(200);
+      expect(valHalfRes.body.data.donation.hoursEarned).toBe(0.5);
+      expect(valHalfRes.body.data.certificate.hours).toBe(0.5);
+
+      // Validação pública e PDF oficial refletem 0,5 h sem erro
+      const pubRes = await request(app).get(`/api/public/validar/${valHalfRes.body.data.certificate.authHash}`);
+      expect(pubRes.status).toBe(200);
+      expect(pubRes.body.data.hoursEarned).toBe(0.5);
+
+      const pdfRes = await request(app)
+        .get(`/api/donations/${donationHalf.id}/pdf`)
+        .set('Authorization', `Bearer ${alunoToken}`);
+      expect(pdfRes.status).toBe(200);
+      expect(pdfRes.headers['content-type']).toContain('application/pdf');
+
+      // Limpeza
+      await prisma.certificate.delete({ where: { id: valHalfRes.body.data.certificate.id } });
+      await prisma.donationItem.deleteMany({ where: { donationId: donationHalf.id } });
+      await prisma.donation.delete({ where: { id: donationHalf.id } });
+      await prisma.campaign.delete({ where: { id: campPeso.id } });
+      await prisma.user.update({
+        where: { id: alunoAtivo.id },
+        data: { totalHoursEarned: saldoAnterior },
+      });
+    });
   });
 });

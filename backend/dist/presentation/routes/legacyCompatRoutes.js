@@ -351,7 +351,10 @@ router.post('/doacoes', authMiddleware_js_1.authMiddleware, upload.single('foto'
         const matricula = req.body.matricula ? String(req.body.matricula) : '';
         const tipoItem = zod_1.z.string().trim().min(2).default('Doação Solidária').parse(req.body.tipoItem);
         const categoria = zod_1.z.string().trim().min(2).default('OUTROS').parse(req.body.categoria);
-        const quantidade = zod_1.z.coerce.number().finite().positive().parse(req.body.quantidade);
+        const rawQuantidade = typeof req.body.quantidade === 'string'
+            ? req.body.quantidade.trim().replace(',', '.')
+            : req.body.quantidade;
+        const quantidade = zod_1.z.coerce.number().finite().positive('A quantidade deve ser maior que zero.').parse(rawQuantidade);
         const campanhaId = req.body.campanhaId || req.body.campaignId;
         let campaignDonationUnit = null;
         if (campanhaId) {
@@ -441,10 +444,16 @@ router.post('/doacoes', authMiddleware_js_1.authMiddleware, upload.single('foto'
 router.put('/doacoes/:id', ...admin, async (req, res, next) => {
     try {
         const id = String(req.params.id);
+        const normalizedBody = {
+            ...req.body,
+            quantidade: typeof req.body?.quantidade === 'string'
+                ? req.body.quantidade.trim().replace(',', '.')
+                : req.body?.quantidade,
+        };
         const form = zod_1.z.object({
-            tipoItem: zod_1.z.string().trim().min(2), quantidade: zod_1.z.coerce.number().finite().positive(),
+            tipoItem: zod_1.z.string().trim().min(2), quantidade: zod_1.z.coerce.number().finite().positive('A quantidade deve ser maior que zero.'),
             matricula: zod_1.z.string().trim().optional(), itemId: zod_1.z.string().optional(),
-        }).parse(req.body);
+        }).parse(normalizedBody);
         await prisma_js_1.prisma.$transaction(async (tx) => {
             await tx.$queryRaw `SELECT id FROM donations WHERE id = ${id} FOR UPDATE`;
             const donation = await tx.donation.findUniqueOrThrow({ where: { id }, include: { items: true } });

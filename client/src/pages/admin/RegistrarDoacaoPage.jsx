@@ -32,8 +32,13 @@ export default function RegistrarDoacaoPage() {
 
   async function handleSubmit(e) {
     e.preventDefault();
-    if (!form.campanhaId || !form.tipoItem || !form.quantidade) {
+    const qtd = Number(String(form.quantidade).replace(',', '.'));
+    if (!form.campanhaId || !form.tipoItem || form.quantidade === '') {
       toast.error('Preencha campanha, tipo de item e quantidade.');
+      return;
+    }
+    if (!Number.isFinite(qtd) || qtd <= 0) {
+      toast.error('A quantidade deve ser maior que zero.');
       return;
     }
     if (form.foto?.size > 10 * 1024 * 1024) {
@@ -49,7 +54,7 @@ export default function RegistrarDoacaoPage() {
       fd.append('campanhaId', form.campanhaId);
       fd.append('tipoItem', form.tipoItem.trim());
       fd.append('categoria', form.categoria);
-      fd.append('quantidade', form.quantidade);
+      fd.append('quantidade', String(qtd));
       fd.append('unit', campanhaSelecionada?.donationUnit || campanhaSelecionada?.unidadeDoacao || 'unidades');
       fd.append('localEntrega', form.localEntrega);
       if (form.foto) fd.append('foto', form.foto);
@@ -107,7 +112,8 @@ export default function RegistrarDoacaoPage() {
               <label htmlFor="quantidade">
                 Quantidade ({campanhas.find(c => String(c.id) === String(form.campanhaId))?.donationUnit || 'unidades'}) *
               </label>
-              <input id="quantidade" name="quantidade" type="number" min="1" step="any"
+              <input id="quantidade" name="quantidade" type="number" min="0" step="any"
+                placeholder="Ex: 0,5 ou 5"
                 value={form.quantidade} onChange={handleChange} required />
             </div>
             <div className="form-group">

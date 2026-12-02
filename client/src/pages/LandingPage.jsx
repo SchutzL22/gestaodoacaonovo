@@ -39,7 +39,7 @@ import {
   CartesianGrid
 } from 'recharts';
 import { useAuth } from '../context/useAuth';
-import { registrarDoacaoAnonima } from '../services/api';
+import { apiUrl, certificatePdfUrl, registrarDoacaoAnonima } from '../services/api';
 import './LandingPage.css';
 
 // Cores institucionais FMP para os gráficos
@@ -95,7 +95,7 @@ export default function LandingPage() {
   // Busca dados em tempo real da API pública
   useEffect(() => {
     const controller = new AbortController();
-    axios.get('/api/public/stats', { signal: controller.signal })
+    axios.get(apiUrl('/public/stats'), { signal: controller.signal })
       .then(({ data }) => setStats(data.data))
       .catch(() => { if (!controller.signal.aborted) setStatsError(true); });
     return () => controller.abort();
@@ -115,7 +115,7 @@ export default function LandingPage() {
     setValResult(null);
 
     try {
-      const res = await axios.get(`/api/public/validar/${encodeURIComponent(code)}`);
+      const res = await axios.get(apiUrl(`/public/validar/${encodeURIComponent(code)}`));
       if (res.data?.data) {
         setValResult(res.data.data);
       } else {
@@ -172,7 +172,8 @@ export default function LandingPage() {
       return;
     }
 
-    if (!donateForm.itemQuantity || Number(donateForm.itemQuantity) <= 0) {
+    const parsedQtd = Number(String(donateForm.itemQuantity).replace(',', '.'));
+    if (!Number.isFinite(parsedQtd) || parsedQtd <= 0) {
       setDonateError('Quantidade deve ser maior que zero.');
       return;
     }
@@ -191,7 +192,7 @@ export default function LandingPage() {
           {
             description: donateForm.itemDescription.trim(),
             category: donateForm.itemCategory,
-            quantity: Number(donateForm.itemQuantity),
+            quantity: parsedQtd,
             unit: donateForm.itemUnit
           }
         ]
@@ -811,7 +812,7 @@ export default function LandingPage() {
                 </a>
 
                 <a
-                  href={`/api/v1/certificates/${encodeURIComponent(valResult.authHash)}/pdf`}
+                  href={certificatePdfUrl(valResult.authHash)}
                   className="btn-hero-primary"
                   target="_blank"
                   rel="noreferrer"
@@ -1020,7 +1021,8 @@ export default function LandingPage() {
                       <label>Qtd *</label>
                       <input
                         type="number"
-                        min="1"
+                        min="0"
+                        step="any"
                         required
                         value={donateForm.itemQuantity}
                         onChange={(e) => setDonateForm({ ...donateForm, itemQuantity: e.target.value })}

@@ -289,6 +289,33 @@ describe('Sistema COPER 3.0 - Módulo Acadêmico de Cursos e Avaliações', () =
       expect(res.hoursEarned).toBe(6);
     });
 
+    it('deve conceder o valor exato para quantidades positivas menores que 1 kg (ex: 0,5 kg × 1 h/kg = 0,5 h)', () => {
+      const res = calculateDonationHours({
+        quantity: 0.5,
+        role: Role.ALUNO,
+        hasCampaign: true,
+        hoursPerUnit: 1,
+        hoursLimit: 30,
+      });
+
+      expect(res.rawHours).toBe(0.5);
+      expect(res.hoursEarned).toBe(0.5);
+    });
+
+    it('deve bloquear quantidade zero ou negativa na criação de doação', () => {
+      expect(
+        createDonationSchema.safeParse({
+          items: [{ description: 'Arroz', category: 'ALIMENTOS', quantity: 0 }],
+        }).success
+      ).toBe(false);
+
+      expect(
+        createDonationSchema.safeParse({
+          items: [{ description: 'Arroz', category: 'ALIMENTOS', quantity: -0.5 }],
+        }).success
+      ).toBe(false);
+    });
+
     it('deve conceder 0 h para perfis CIVIL e PROFESSOR mesmo com regra na campanha', () => {
       expect(
         calculateDonationHours({

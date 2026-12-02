@@ -30,8 +30,12 @@ const globalLimiter = (0, express_rate_limit_1.default)({
     },
 });
 app.use(globalLimiter);
+const configuredOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
 const allowedOrigins = [
-    process.env.FRONTEND_URL || 'http://localhost:5173',
+    ...configuredOrigins,
     'http://localhost:3000',
     'http://127.0.0.1:5173',
 ];

@@ -190,11 +190,10 @@ flowchart LR
   1. O gestor acessa `/validar-doacoes`.
   2. Visualiza a lista de itens pendentes, fotos anexadas, dados do doador e regras de conversão da campanha.
   3. **Caso Aprove:**
-     - Define a quantidade de horas complementares a serem concedidas (ex: 5h, 10h).
+     - Antes da confirmação, o painel exibe a quantidade recebida, a regra da campanha (unidade, equivalência em horas e limite por doação) e o resultado previsto.
      - O sistema verifica se o doador é `ALUNO` e se sua matrícula está ativa (`isActive: true`).
-     - Atualiza o status para `APPROVED`, registra o ID do validador e incrementa o `total_hours_earned` do aluno no limite semestral.
-     - Cria registro correspondente na tabela `certificates` (tipo `DONATION_DECLARATION`) com hash UUIDv4 e URL de validação.
-     - Despacha notificação in-app e e-mail comemorativo ao aluno.
+     - Ao confirmar, o backend calcula as horas pela regra da campanha (`quantidade × equivalência`, limitado por `hours_limit` por doação), sem considerar o histórico acumulado do aluno no cálculo, gravando o mesmo valor na doação (`hours_earned`) e no comprovante (`certificates.hours`).
+     - Registra o ID do validador, atualiza o saldo de consulta do aluno (`total_hours_earned`), cria registro correspondente na tabela `certificates` (tipo `DONATION_DECLARATION`) com hash UUIDv4 e URL de validação e despacha notificação in-app e e-mail ao aluno.
   4. **Caso Reprove:**
      - O gestor informa o motivo obrigatório no campo de texto (`rejectionReason`).
      - Atualiza para `REJECTED`, sem concessão de horas.
@@ -211,8 +210,8 @@ flowchart LR
 - **Pré-condições:** Autenticado como `ALUNO`.
 - **Fluxo Principal:**
   1. O aluno acessa seu painel principal (`/meu-painel`) ou o histórico (`/historico`).
-  2. Visualiza os cards de KPI: Total de Horas Acumuladas, Horas em Análise e Limite Semestral Restante.
-  3. Consulta a tabela de extrato detalhada com data, campanha, descrição dos itens, status e horas concedidas por item.
+  2. Visualiza os cards de KPI (Horas Homologadas, Horas Sob Validação, Solicitações Reprovadas e Certificados Emitidos) com a informação de que cada campanha define quantas horas uma doação pode gerar e de que a COPER emite o comprovante para o aluno fazer o lançamento no sistema acadêmico.
+  3. Consulta a tabela de extrato detalhada com data, campanha, descrição dos itens, status e horas reais do comprovante (inclusive `0 h`).
   4. Em itens aprovados, o botão "Baixar Declaração Oficial (PDF)" fica disponível para download imediato.
 - **Pós-condições:** Aluno informado sobre seu progresso nas Atividades Complementares de ADS.
 

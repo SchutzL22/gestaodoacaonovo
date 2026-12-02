@@ -25,6 +25,7 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 import { paginaInicial, perfil } from '../context/perfis';
+import { apiUrl, certificatePdfUrl } from '../services/api';
 import fmpLogo from '../assets/fmplogo.png';
 import './ValidateCertificatePage.css';
 
@@ -103,7 +104,7 @@ export default function ValidateCertificatePage() {
       setCertificate(null);
 
       try {
-        const response = await axios.get(`/api/public/validar/${encodeURIComponent(code)}`);
+        const response = await axios.get(apiUrl(`/public/validar/${encodeURIComponent(code)}`));
         if (response.data?.data) {
           setCertificate(response.data.data);
         } else {
@@ -496,7 +497,7 @@ export default function ValidateCertificatePage() {
                 </button>
 
                 <a
-                  href={`/api/v1/certificates/${certificate.authHash}/pdf`}
+                  href={certificatePdfUrl(certificate.authHash)}
                   target="_blank"
                   rel="noreferrer"
                   className="btn-open-pdf"

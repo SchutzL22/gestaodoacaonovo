@@ -132,7 +132,9 @@ erDiagram
         enum status "ACTIVE, FUTURE, CLOSED"
         datetime start_date "Data de Início oficial"
         datetime end_date "Data Limite para arrecadação"
-        float hours_limit "Teto de horas concedidas"
+        float hours_limit "Máximo de horas por doação"
+        string donation_unit "Unidade padrão da doação (ex: kg, unidades)"
+        float hours_per_unit "Equivalência em horas por unidade"
         string conversion_rules "Regra de conversão textual"
         boolean is_urgent "Destaque prioritário"
         datetime created_at
@@ -286,8 +288,8 @@ Armazena todos os atores e perfis cadastrados.
 - `address` (VARCHAR, Nullable): Endereço residencial (obrigatório para civis em doações).
 - `phone` (VARCHAR, Nullable): Telefone de contato.
 - `is_active` (BOOLEAN, Default true): Indica regularidade acadêmica do aluno ou status da conta.
-- `semester_hours_limit` (FLOAT, Nullable): Limite semestral de horas atribuíveis ao aluno.
-- `total_hours_earned` (FLOAT, Default 0): Saldo consolidado de horas complementares deferidas.
+- `semester_hours_limit` (FLOAT, Nullable): Campo informativo/consulta semestral do aluno (não entra no cálculo de homologação das doações).
+- `total_hours_earned` (FLOAT, Default 0): Saldo consolidado de horas homologadas (apenas para consulta).
 
 ### 4.2. Tabela `campaigns`
 Gerencia as ações sociais de arrecadação da COPER.
@@ -297,7 +299,9 @@ Gerencia as ações sociais de arrecadação da COPER.
 - `status` (ENUM, Default 'ACTIVE'): Status calculado (`ACTIVE`, `FUTURE`, `CLOSED`).
 - `start_date` (TIMESTAMP, Not Null, Default NOW()): Data de início da campanha.
 - `end_date` (TIMESTAMP, Nullable): Data limite para término da campanha.
-- `hours_limit` (FLOAT, Nullable): Limite máximo de horas concedíveis por doador nesta campanha.
+- `hours_limit` (FLOAT, Nullable): Máximo de horas que uma única doação pode gerar para um aluno nesta campanha.
+- `donation_unit` (VARCHAR, Not Null, Default 'unidades'): Unidade de medida da doação na campanha (ex: `kg`, `unidades`, `cestas`).
+- `hours_per_unit` (FLOAT, Not Null, Default 1): Equivalência em horas complementares por unidade doada.
 - `conversion_rules` (TEXT, Nullable): Diretriz pública de conversão de materiais em horas.
 - `is_urgent` (BOOLEAN, Default false): Flag de prioridade institucional.
 

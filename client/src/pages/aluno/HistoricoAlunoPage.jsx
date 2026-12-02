@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Award, ExternalLink, Download } from 'lucide-react';
-import api from '../../services/api';
+import api, { certificatePdfUrl } from '../../services/api';
 import { Link } from 'react-router-dom';
 
 export default function HistoricoAlunoPage() {
@@ -31,7 +31,7 @@ export default function HistoricoAlunoPage() {
       <div className="bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm">
         <h1 className="text-2xl font-bold text-[#0B3B60]">Histórico de Documentos e Certificados</h1>
         <p className="text-xs text-[#475569] mt-1">
-          Consulte seus comprovantes emitidos, baixe o PDF oficial ou valide a autenticidade online.
+          A COPER emite o comprovante oficial e o aluno faz o lançamento no sistema acadêmico. Baixe o PDF oficial ou valide a autenticidade online.
         </p>
       </div>
 
@@ -61,7 +61,7 @@ export default function HistoricoAlunoPage() {
                 <div className="flex items-center gap-3 text-xs text-[#475569] mt-2">
                   <span>Emitido em: {new Date(c.issuedAt).toLocaleDateString('pt-BR')}</span>
                   <span>•</span>
-                  <span className="font-bold text-[#1D4ED8]">{c.hours} horas computadas</span>
+                  <span className="font-bold text-[#1D4ED8]">{c.hours ?? 0} h no comprovante</span>
                 </div>
               </div>
             </div>
@@ -69,7 +69,7 @@ export default function HistoricoAlunoPage() {
             <div className="flex items-center gap-2 self-end sm:self-center">
               <a
                 className="bg-[#0B3B60] hover:bg-[#082A45] text-white text-xs font-bold px-3.5 py-2 rounded-xl transition-colors flex items-center gap-1.5"
-                href={`/api/certificates/${encodeURIComponent(c.authHash)}/pdf`}
+                href={certificatePdfUrl(c.authHash)}
               >
                 <Download className="w-3.5 h-3.5" />
                 <span>Baixar PDF</span>

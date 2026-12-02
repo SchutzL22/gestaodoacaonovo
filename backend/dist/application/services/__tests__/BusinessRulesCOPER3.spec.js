@@ -242,6 +242,25 @@ const index_js_1 = require("../../../domain/enums/index.js");
             (0, vitest_1.expect)(res.rawHours).toBe(6);
             (0, vitest_1.expect)(res.hoursEarned).toBe(6);
         });
+        (0, vitest_1.it)('deve conceder o valor exato para quantidades positivas menores que 1 kg (ex: 0,5 kg × 1 h/kg = 0,5 h)', () => {
+            const res = (0, donationHours_js_1.calculateDonationHours)({
+                quantity: 0.5,
+                role: index_js_1.Role.ALUNO,
+                hasCampaign: true,
+                hoursPerUnit: 1,
+                hoursLimit: 30,
+            });
+            (0, vitest_1.expect)(res.rawHours).toBe(0.5);
+            (0, vitest_1.expect)(res.hoursEarned).toBe(0.5);
+        });
+        (0, vitest_1.it)('deve bloquear quantidade zero ou negativa na criação de doação', () => {
+            (0, vitest_1.expect)(donation_dto_js_1.createDonationSchema.safeParse({
+                items: [{ description: 'Arroz', category: 'ALIMENTOS', quantity: 0 }],
+            }).success).toBe(false);
+            (0, vitest_1.expect)(donation_dto_js_1.createDonationSchema.safeParse({
+                items: [{ description: 'Arroz', category: 'ALIMENTOS', quantity: -0.5 }],
+            }).success).toBe(false);
+        });
         (0, vitest_1.it)('deve conceder 0 h para perfis CIVIL e PROFESSOR mesmo com regra na campanha', () => {
             (0, vitest_1.expect)((0, donationHours_js_1.calculateDonationHours)({
                 quantity: 40,

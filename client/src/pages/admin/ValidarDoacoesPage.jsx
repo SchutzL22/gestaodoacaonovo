@@ -169,10 +169,15 @@ export default function ValidarDoacoesPage() {
 
   async function handleEditar(e) {
     e.preventDefault();
+    const qtd = Number(String(editForm.quantidade).replace(',', '.'));
+    if (!Number.isFinite(qtd) || qtd <= 0) {
+      toast.error('A quantidade deve ser maior que zero.');
+      return;
+    }
     setSalvando(true);
     try {
       await editarDoacao(editando.id, {
-        quantidade: Number(editForm.quantidade),
+        quantidade: qtd,
         tipoItem: editForm.tipoItem,
         itemId: editForm.itemId,
         matricula: editForm.matricula
@@ -227,8 +232,8 @@ export default function ValidarDoacoesPage() {
                   </td>
                   <td>
                     {d.items?.length ? d.items.map(item => (
-                      <div key={item.id}>{item.quantity} {item.unit} · {item.description}</div>
-                    )) : <div>{d.quantidade} × {d.item}</div>}
+                      <div key={item.id}>{fmtNum(item.quantity)} {item.unit} · {item.description}</div>
+                    )) : <div>{fmtNum(d.quantidade)} × {d.item}</div>}
                     {d.evidenceUrl?.startsWith(`/api/donations/${d.id}/evidence.`) &&
                       <button type="button" className="btn-secondary" style={{ fontSize: '0.76rem', padding: '0.25rem 0.6rem', marginTop: '0.35rem' }} onClick={() => baixarFoto(d)}>Baixar foto</button>}
                   </td>

@@ -29,7 +29,7 @@ import {
   CartesianGrid,
 } from 'recharts';
 import toast from 'react-hot-toast';
-import { getSessao } from '../services/api';
+import { apiUrl, getSessao } from '../services/api';
 import fmpLogo from '../assets/fmplogo.png';
 import './SocialImpactDashboard.css';
 
@@ -118,7 +118,7 @@ export default function SocialImpactDashboard({ embedded = false }: { embedded?:
   useEffect(() => {
     async function loadStats() {
       try {
-        const res = await axios.get('/api/public/stats');
+        const res = await axios.get(apiUrl('/public/stats'));
         if (res.data?.data?.impact) {
           const impact = res.data.data.impact;
           setKpis((prev) => ({
@@ -141,7 +141,7 @@ export default function SocialImpactDashboard({ embedded = false }: { embedded?:
         if (sessao?.accessToken) {
           headers['Authorization'] = `Bearer ${sessao.accessToken}`;
         }
-        const res = await axios.get('/api/campaigns', { headers });
+        const res = await axios.get(apiUrl('/campaigns'), { headers });
         const list = res.data?.data?.campaigns || res.data?.data || [];
         setCampaignsList(list);
       } catch {
@@ -181,7 +181,7 @@ export default function SocialImpactDashboard({ embedded = false }: { embedded?:
         params.append('campaignId', selectedCampaignId);
       }
 
-      const res = await fetch(`/api/reports/export/pdf?${params}`, {
+      const res = await fetch(apiUrl(`/reports/export/pdf?${params}`), {
         headers: { Authorization: `Bearer ${token}` },
       });
 

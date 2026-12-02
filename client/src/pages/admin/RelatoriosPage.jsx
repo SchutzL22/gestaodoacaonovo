@@ -17,7 +17,7 @@ import {
   Filter,
 } from 'lucide-react';
 import toast from 'react-hot-toast';
-import { getSessao } from '../../services/api';
+import { apiUrl, getSessao } from '../../services/api';
 
 function getUser() {
   try {
@@ -93,7 +93,7 @@ export default function RelatoriosPage() {
   useEffect(() => {
     async function loadCampaigns() {
       try {
-        const res = await fetch('/api/campaigns', {
+        const res = await fetch(apiUrl('/campaigns'), {
           headers: { Authorization: `Bearer ${getToken()}` },
         });
         const json = await res.json();
@@ -115,7 +115,7 @@ export default function RelatoriosPage() {
     if (!consulta.campaignId) params.delete('campaignId');
     async function buscar() {
       try {
-        const res = await fetch(`/api/reports/consolidated?${params}`, {
+        const res = await fetch(apiUrl(`/reports/consolidated?${params}`), {
           signal: controller.signal, headers: { Authorization: `Bearer ${getToken()}` },
         });
         const json = await res.json();
@@ -157,7 +157,7 @@ export default function RelatoriosPage() {
       if (campaignId) {
         params.append('campaignId', campaignId);
       }
-      const url = `/api/reports/export/${format}?${params}`;
+      const url = apiUrl(`/reports/export/${format}?${params}`);
       const res = await fetch(url, {
         headers: { Authorization: `Bearer ${getToken()}` },
       });
@@ -191,7 +191,7 @@ export default function RelatoriosPage() {
     setRetentionLoading(true);
     setRetentionResult(null);
     try {
-      const res = await fetch('/api/reports/retention/cleanup', {
+      const res = await fetch(apiUrl('/reports/retention/cleanup'), {
         method: 'POST',
         headers: { Authorization: `Bearer ${getToken()}` },
       });

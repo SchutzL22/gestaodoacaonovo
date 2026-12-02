@@ -185,11 +185,11 @@ A documentação técnica oficial do Sistema COPER 3.0 está organizada na pasta
 | **RF05** | **Registro de Doações no Balcão e Solicitações** | Alta | Aluno, Civil, Professor, COPER | Registro de nova doação vinculada a uma campanha ativa, com foto da evidência, descrição dos itens, quantidade e identificação do recebedor no balcão da COPER. O status inicial é invariavelmente `PENDING` (Pendente). |
 | **RF06** | **Validação e Homologação de Doações** | Alta | COPER | Apenas o perfil COPER pode homologar (`APPROVED`) ou reprovar (`REJECTED`) doações físicas. Em caso de aprovação para alunos, verifica-se a matrícula ativa (`isActive: true`) e computam-se as horas. Em caso de reprovação, o preenchimento de `rejectionReason` é obrigatório. |
 | **RF07** | **Histórico e Retenção de 2 Anos** | Alta | Aluno, COPER | Consulta ao histórico completo de doações com período máximo de busca e retenção de **2 anos**. Doações de civis e professores constam no histórico institucional sem cômputo de horas complementares. |
-| **RF08** | **Consulta de Saldo de Horas Complementares** | Alta | Aluno | Painel exclusivo para o aluno consultar horas homologadas (`Aprovadas`), horas em análise (`Pendentes`), horas indeferidas (`Reprovadas`) e saldo restante até o limite semestral da categoria. |
+| **RF08** | **Consulta de Saldo e Comprovantes do Aluno** | Alta | Aluno | Painel exclusivo para o aluno consultar horas homologadas (`Aprovadas`), horas em análise (`Pendentes`), solicitações indeferidas (`Reprovadas`), comprovantes emitidos pela COPER e o histórico acumulado (apenas para consulta), com orientação de que o lançamento no sistema acadêmico é feito pelo próprio aluno. |
 | **RF09** | **Sistema de Notificações Multicanal** | Média | Todos | Despacho automático de notificações internas (in-app) e e-mails transacionais (Nodemailer) quando houver: mudança de status da doação, convocação/promoção na fila de espera de turmas e emissão de certificados. |
 | **RF10** | **Comprovante Oficial em PDF para Aluno** | Alta | Aluno, COPER | Geração e download do **Modelo 1**: Comprovante com cabeçalho oficial da FMP, nome completo, matrícula, e-mail institucional, itens doados, **horas complementares concedidas**, identificação do atendente e validador, carimbo de data/hora, código hash UUID e QR Code de auditoria. |
 | **RF11** | **Comprovante Oficial em PDF para Civil / Professor** | Alta | Civil, Professor, COPER | Geração e download do **Modelo 2**: Comprovante de doação solidária com CPF, nome, itens recebidos, equipe validadora, hash UUID e QR Code, **sem nenhuma menção a horas acadêmicas complementares**. |
-| **RF12** | **Regras de Conversão e Tetos Semestrais** | Média | Aluno, COPER | Exibição das regras de equivalência (ex: "5kg de alimentos = 5 horas") e trava sistêmica para impedir que um aluno ultrapasse o teto semestral estabelecido pelo Colegiado de ADS. |
+| **RF12** | **Regras de Conversão e Limite por Doação na Campanha** | Média | Aluno, COPER | Cada campanha define a unidade da doação (`donation_unit`), a equivalência em horas por unidade (`hours_per_unit`) e o máximo de horas que uma doação pode gerar para um aluno (`hours_limit`). Na homologação, a COPER visualiza quantidade recebida, regra e resultado, e o backend aplica o cálculo gravando o mesmo valor na doação e no comprovante; o histórico do aluno serve apenas para consulta e não entra no cálculo. |
 | **RF13** | **Relatórios Consolidados de Impacto** | Alta | COPER, Empresário | Emissão de relatórios gerenciais analíticos e estatísticos filtrados por campanha e período (limitados a janelas de até **1 ano**, dentro da janela de retenção de **2 anos**), permitindo exportação e visualização agregada para balanços de sustentabilidade (ESG). |
 | **RF14** | **Pesquisa Global Multifacetada** | Média | COPER | Barra de busca instantânea no painel administrativo capaz de pesquisar simultaneamente por nome do aluno, número de matrícula, título de campanha ou código hash de doação. |
 | **RF15** | **Controle de Acesso Baseado em Perfis (RBAC)** | Alta | Todos | Middlewares de autorização estritos que protegem rotas e dados de acordo com os 5 papéis: `ALUNO`, `PROFESSOR`, `COPER`, `EMPRESARIO` e `CIVIL`. |
@@ -221,7 +221,7 @@ graph TD
     subgraph Doacoes["Regras de Doação"]
         RN01["RN01: Validação de Matrícula Aluno"]
         RN03["RN03: Exclusividade de Horas para Alunos"]
-        RN04["RN04: Limite Semestral de Horas"]
+        RN04["RN04: Regra da Campanha e Limite por Doação"]
         RN05["RN05: Status de Campanha & Período"]
         RN06["RN06: Trava de Doações em Campanhas Não Ativas"]
         RN07["RN07: Justificativa Obrigatória em Reprovação"]
@@ -255,8 +255,8 @@ O seed inicial da aplicação cria automaticamente o usuário gestor COPER (`adm
 #### **RN03 — Exclusividade de Horas Complementares para Alunos**
 Apenas usuários autenticados com o perfil `ALUNO` acumulam saldo no campo `total_hours_earned` e recebem o **Modelo 1** de comprovante. Doações realizadas por `CIVIL`, `PROFESSOR` ou `EMPRESARIO` geram comprovante fiscal de agradecimento (**Modelo 2**), mas com saldo de horas nulo ($0.0$).
 
-#### **RN04 — Limite Máximo Semestral de Horas por Aluno**
-Cada aluno possui um teto de horas estipulado pela coordenação do curso de ADS (padrão de até 40 horas semestrais em atividades extensionistas). A validação da doação pelo gestor é bloqueada ou ajustada caso a soma das horas exceda o teto cadastrado em `semester_hours_limit`.
+#### **RN04 — Regra de Conversão por Campanha e Limite por Doação**
+A coordenação COPER define, em cada campanha, a **unidade da doação** (`donation_unit`), a **equivalência em horas por unidade** (`hours_per_unit`) e o **máximo de horas que uma única doação pode gerar para um aluno** (`hours_limit`). Ao homologar uma doação de aluno com matrícula ativa, o backend calcula $\min(\text{quantidade recebida} \times \text{hours\_per\_unit},\ \text{hours\_limit})$ e grava o mesmo valor na doação (`hours_earned`) e no comprovante (`certificates.hours`). O histórico acumulado do aluno (`total_hours_earned` / `semester_hours_limit`) é apenas para consulta e não entra no cálculo. A COPER emite o comprovante oficial e o aluno realiza o lançamento no sistema acadêmico.
 
 #### **RN05 — Ciclo de Vida e Período de Campanhas (`data_inicio` e `data_limite`)**
 Toda campanha de arrecadação possui obrigatoriamente uma **Data de Início** (`start_date`) e, opcionalmente, uma **Data Limite** (`end_date`). Na criação ou edição, o sistema rejeita requisições onde $\text{data\_limite} < \text{data\_inicio}$. O status operacional é calculado dinamicamente:
@@ -504,9 +504,9 @@ flowchart LR
   1. O gestor acessa `/validar-doacoes`.
   2. Visualiza a lista de itens pendentes, fotos anexadas, dados do doador e regras de conversão da campanha.
   3. **Caso Aprove:**
-     - Define a quantidade de horas complementares a serem concedidas (ex: 5h, 10h).
+     - Antes da confirmação, o painel exibe a quantidade recebida, a regra da campanha (unidade, equivalência em horas e limite por doação) e o resultado previsto.
      - O sistema verifica se o doador é `ALUNO` e se sua matrícula está ativa (`isActive: true`).
-     - Atualiza o status para `APPROVED`, registra o ID do validador e incrementa o `total_hours_earned` do aluno no limite semestral.
+     - Ao confirmar, o backend calcula as horas pela regra da campanha (`quantidade × equivalência`, limitado por `hours_limit` por doação), sem considerar o histórico acumulado do aluno no cálculo, gravando o mesmo valor na doação (`hours_earned`) e no comprovante (`certificates.hours`), registrando o ID do validador e atualizando `total_hours_earned` apenas para consulta.
      - Cria registro correspondente na tabela `certificates` (tipo `DONATION_DECLARATION`) com hash UUIDv4 e URL de validação.
      - Despacha notificação in-app e e-mail comemorativo ao aluno.
   4. **Caso Reprove:**
@@ -525,8 +525,8 @@ flowchart LR
 - **Pré-condições:** Autenticado como `ALUNO`.
 - **Fluxo Principal:**
   1. O aluno acessa seu painel principal (`/meu-painel`) ou o histórico (`/historico`).
-  2. Visualiza os cards de KPI: Total de Horas Acumuladas, Horas em Análise e Limite Semestral Restante.
-  3. Consulta a tabela de extrato detalhada com data, campanha, descrição dos itens, status e horas concedidas por item.
+  2. Visualiza os cards de KPI (Horas Homologadas, Horas Sob Validação, Solicitações Reprovadas e Certificados Emitidos) com a informação de que cada campanha define quantas horas uma doação pode gerar e de que a COPER emite o comprovante para o aluno fazer o lançamento no sistema acadêmico.
+  3. Consulta a tabela de extrato detalhada com data, campanha, descrição dos itens, status e horas reais do comprovante (inclusive `0 h`).
   4. Em itens aprovados, o botão "Baixar Declaração Oficial (PDF)" fica disponível para download imediato.
 - **Pós-condições:** Aluno informado sobre seu progresso nas Atividades Complementares de ADS.
 
@@ -796,7 +796,9 @@ erDiagram
         enum status "ACTIVE, FUTURE, CLOSED"
         datetime start_date "Data de Início oficial"
         datetime end_date "Data Limite para arrecadação"
-        float hours_limit "Teto de horas concedidas"
+        float hours_limit "Máximo de horas por doação"
+        string donation_unit "Unidade padrão da doação (ex: kg, unidades)"
+        float hours_per_unit "Equivalência em horas por unidade"
         string conversion_rules "Regra de conversão textual"
         boolean is_urgent "Destaque prioritário"
         datetime created_at
@@ -950,8 +952,8 @@ Armazena todos os atores e perfis cadastrados.
 - `address` (VARCHAR, Nullable): Endereço residencial (obrigatório para civis em doações).
 - `phone` (VARCHAR, Nullable): Telefone de contato.
 - `is_active` (BOOLEAN, Default true): Indica regularidade acadêmica do aluno ou status da conta.
-- `semester_hours_limit` (FLOAT, Nullable): Limite semestral de horas atribuíveis ao aluno.
-- `total_hours_earned` (FLOAT, Default 0): Saldo consolidado de horas complementares deferidas.
+- `semester_hours_limit` (FLOAT, Nullable): Campo informativo/consulta semestral do aluno (não entra no cálculo de homologação das doações).
+- `total_hours_earned` (FLOAT, Default 0): Saldo consolidado de horas homologadas (apenas para consulta).
 
 ### 4.2. Tabela `campaigns`
 Gerencia as ações sociais de arrecadação da COPER.
@@ -961,7 +963,9 @@ Gerencia as ações sociais de arrecadação da COPER.
 - `status` (ENUM, Default 'ACTIVE'): Status calculado (`ACTIVE`, `FUTURE`, `CLOSED`).
 - `start_date` (TIMESTAMP, Not Null, Default NOW()): Data de início da campanha.
 - `end_date` (TIMESTAMP, Nullable): Data limite para término da campanha.
-- `hours_limit` (FLOAT, Nullable): Limite máximo de horas concedíveis por doador nesta campanha.
+- `hours_limit` (FLOAT, Nullable): Máximo de horas que uma única doação pode gerar para um aluno nesta campanha.
+- `donation_unit` (VARCHAR, Not Null, Default 'unidades'): Unidade de medida da doação na campanha (ex: `kg`, `unidades`, `cestas`).
+- `hours_per_unit` (FLOAT, Not Null, Default 1): Equivalência em horas complementares por unidade doada.
 - `conversion_rules` (TEXT, Nullable): Diretriz pública de conversão de materiais em horas.
 - `is_urgent` (BOOLEAN, Default false): Flag de prioridade institucional.
 
@@ -2574,7 +2578,7 @@ Ou via API: `GET http://localhost:3001/api/public/validar/<hash>`
 | **RN01** — Apenas alunos ganham horas | Aprovar doação do civil `civil@gmail.com` | Horas = 0, sem campo no comprovante |
 | **RN02** — Campanha futura bloqueia doação | Tentar doação na campanha "Natal Solidário" | API retorna erro 400 |
 | **RN03** — Campanha encerrada bloqueia | Tentar doação na campanha "Páscoa" | API retorna erro 400 |
-| **RN04** — Limite semestral de horas | Lucas tem 25h (limite 40h) → tente 20h | Sistema aprova; tente mais 20h → bloqueia |
+| **RN04** — Regra da campanha e limite por doação | Campanha com `1 h/kg` e limite `30 h`; aluno doa `40 kg` | COPER vê `40 kg × 1 h/kg = 40 h` → `30 h`; doação e comprovante gravam `30 h` (histórico não entra no cálculo) |
 | **RN05** — Matrícula inativa | Login `aluno.inativo@aluno.fmpsc.edu.br` | Inscrição e doação bloqueadas |
 | **RN06** — Turma lotada → fila FIFO | Inscrever Nicolas na turma Libras | Vai para fila pos. 2 |
 | **RN07** — Promoção automática | Cancelar matrícula de Ana Souza | Vitor promovido automaticamente |

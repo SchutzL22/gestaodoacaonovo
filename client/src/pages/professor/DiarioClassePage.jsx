@@ -19,7 +19,8 @@ import {
   registrarChamada,
   salvarNotasTurma,
   encerrarTurma,
-  listarDoacoes
+  listarDoacoes,
+  certificatePdfUrl
 } from '../../services/api';
 import { Link } from 'react-router-dom';
 
@@ -697,7 +698,7 @@ export default function DiarioClassePage() {
                                 {isApproved && hash && (
                                   <>
                                     <a
-                                      href={`/api/v1/certificates/${hash}/pdf`}
+                                      href={certificatePdfUrl(hash)}
                                       target="_blank"
                                       rel="noreferrer"
                                       className="p-1.5 bg-[#0B3B60] hover:bg-[#082A45] text-white rounded-lg transition-colors"

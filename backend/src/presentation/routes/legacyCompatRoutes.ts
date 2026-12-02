@@ -351,7 +351,10 @@ router.post('/doacoes', authMiddleware, upload.single('foto'), async (req: Reque
     const matricula = req.body.matricula ? String(req.body.matricula) : '';
     const tipoItem = z.string().trim().min(2).default('Doação Solidária').parse(req.body.tipoItem);
     const categoria = z.string().trim().min(2).default('OUTROS').parse(req.body.categoria);
-    const quantidade = z.coerce.number().finite().positive().parse(req.body.quantidade);
+    const rawQuantidade = typeof req.body.quantidade === 'string'
+      ? req.body.quantidade.trim().replace(',', '.')
+      : req.body.quantidade;
+    const quantidade = z.coerce.number().finite().positive('A quantidade deve ser maior que zero.').parse(rawQuantidade);
     const campanhaId = req.body.campanhaId || req.body.campaignId;
     let campaignDonationUnit: string | null = null;
     if (campanhaId) {
@@ -441,10 +444,16 @@ router.post('/doacoes', authMiddleware, upload.single('foto'), async (req: Reque
 router.put('/doacoes/:id', ...admin, async (req, res, next) => {
   try {
     const id = String(req.params.id);
+    const normalizedBody = {
+      ...req.body,
+      quantidade: typeof req.body?.quantidade === 'string'
+        ? req.body.quantidade.trim().replace(',', '.')
+        : req.body?.quantidade,
+    };
     const form = z.object({
-      tipoItem: z.string().trim().min(2), quantidade: z.coerce.number().finite().positive(),
+      tipoItem: z.string().trim().min(2), quantidade: z.coerce.number().finite().positive('A quantidade deve ser maior que zero.'),
       matricula: z.string().trim().optional(), itemId: z.string().optional(),
-    }).parse(req.body);
+    }).parse(normalizedBody);
     await prisma.$transaction(async tx => {
       await tx.$queryRaw`SELECT id FROM donations WHERE id = ${id} FOR UPDATE`;
       const donation = await tx.donation.findUniqueOrThrow({ where: { id }, include: { items: true } });

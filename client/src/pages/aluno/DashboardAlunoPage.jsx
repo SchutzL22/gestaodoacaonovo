@@ -13,7 +13,7 @@ import {
   Percent,
 } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { listarDoacoesPorAluno, minhasInscricoes, meusCertificados } from '../../services/api';
+import { listarDoacoesPorAluno, minhasInscricoes, meusCertificados, certificatePdfUrl } from '../../services/api';
 
 export default function DashboardAlunoPage() {
   const { usuario } = useAuth();
@@ -38,7 +38,7 @@ export default function DashboardAlunoPage() {
         const lista = historico.map(d => ({
           ...d, data: new Date(d.createdAt).toLocaleDateString('pt-BR'), campanha: d.campaign?.title,
           item: d.items?.map(i => i.description).join(', '), quantidade: d.items?.reduce((n, i) => n + i.quantity, 0),
-          horas: d.hoursEarned, statusRaw: d.status,
+          horas: d.hoursEarned ?? 0, statusRaw: d.status,
         }));
         const aprovadas = lista.filter(d => d.statusRaw === 'APPROVED');
         const pendentes = lista.filter(d => d.statusRaw === 'PENDING');
@@ -46,8 +46,8 @@ export default function DashboardAlunoPage() {
         setCursos(inscricoes.enrollments);
         setCertificados(documentos.certificates);
         setMetricas({
-          horasAprovadas: aprovadas.reduce((n, d) => n + d.horas, 0),
-          horasPendentes: pendentes.reduce((n, d) => n + d.horas, 0),
+          horasAprovadas: aprovadas.reduce((n, d) => n + (d.horas ?? 0), 0),
+          horasPendentes: pendentes.reduce((n, d) => n + (d.horas ?? 0), 0),
           doacoesAprovadasCount: aprovadas.length, doacoesPendentesCount: pendentes.length,
           doacoesReprovadasCount: lista.filter(d => d.statusRaw === 'REJECTED').length,
           certificadosCount: documentos.pagination.total,
@@ -110,12 +110,16 @@ export default function DashboardAlunoPage() {
 
       {/* ── 2. CARDS DE SALDO DE HORAS (APROVADAS, PENDENTES, REPROVADAS) ── */}
       <div>
-        <div className="flex items-center justify-between mb-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2 className="text-lg font-extrabold text-[#0B3B60] flex items-center gap-2">
             <Clock className="w-5 h-5 text-[#1D4ED8]" />
             <span>Extrato de Horas Complementares de Extensão</span>
           </h2>
-          <span className="text-xs font-semibold text-[#475569]">Limite Semestral: 40 horas</span>
+          <span className="text-xs font-semibold text-[#475569]">Cada campanha define quantas horas uma doação pode gerar</span>
+        </div>
+
+        <div className="mb-4 rounded-xl bg-[#EFF6FF] border border-[#BFDBFE] px-4 py-2.5 text-xs text-[#0B3B60] font-medium">
+          A COPER emite o comprovante oficial após a conferência da doação e o aluno faz o lançamento das horas no sistema acadêmico.
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
@@ -137,7 +141,7 @@ export default function DashboardAlunoPage() {
               <span className="text-xs font-bold text-[#166534]">horas computadas</span>
             </div>
             <p className="text-[11px] text-[#475569] mt-2">
-              Horas computadas no histórico acadêmico FMP com emissão de certificado oficial.
+              A COPER emite o comprovante oficial e o aluno realiza o lançamento no sistema acadêmico.
             </p>
           </div>
 
@@ -218,7 +222,7 @@ export default function DashboardAlunoPage() {
               <span>Minhas Doações Entregues</span>
             </h2>
             <p className="text-xs text-[#475569] mt-1">
-              Comprovantes oficiais com código verificador e botão para baixar o documento em PDF.
+              A COPER emite o comprovante oficial com código verificador; o lançamento no sistema acadêmico é feito pelo aluno.
             </p>
           </div>
 
@@ -258,7 +262,9 @@ export default function DashboardAlunoPage() {
                     </td>
                     <td className="py-3.5 px-4">
                       {isApproved ? (
-                        <span className="font-bold text-[#166534]">+{d.horas}h acadêmicas</span>
+                        <span className={`font-bold ${(d.horas ?? 0) > 0 ? 'text-[#166534]' : 'text-[#475569]'}`}>
+                          {d.horas ?? 0} h
+                        </span>
                       ) : (
                         <span className="text-[#475569]">—</span>
                       )}
@@ -292,7 +298,7 @@ export default function DashboardAlunoPage() {
                             <span>Validar</span>
                           </Link>
                           <a
-                            href={`/api/v1/certificates/${code}/pdf`}
+                            href={certificatePdfUrl(code)}
                             target="_blank"
                             rel="noreferrer"
                             className="bg-[#0B3B60] hover:bg-[#082A45] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all shadow-sm flex items-center gap-1"
@@ -450,7 +456,7 @@ export default function DashboardAlunoPage() {
                 <div>
                   <h4 className="text-xs font-bold text-[#0F172A]">{cert.title}</h4>
                   <p className="text-[11px] text-[#475569] font-mono mt-0.5">Hash: {cert.authHash?.substring(0, 16)}...</p>
-                  <span className="text-[10px] text-[#166534] font-bold">{cert.hours || 10} horas computadas</span>
+                  <span className="text-[10px] text-[#166534] font-bold">{cert.hours ?? 0} h no comprovante</span>
                 </div>
               </div>
 
@@ -463,7 +469,7 @@ export default function DashboardAlunoPage() {
                   <span>Validar</span>
                 </a>
                 <a
-                  href={`/api/v1/certificates/${cert.authHash}/pdf`}
+                  href={certificatePdfUrl(cert.authHash)}
                   target="_blank"
                   rel="noreferrer"
                   className="bg-[#0B3B60] hover:bg-[#082A45] text-white px-2.5 py-1.5 rounded-lg text-[11px] font-bold transition-all flex items-center gap-1"

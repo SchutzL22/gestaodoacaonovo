@@ -35,8 +35,12 @@ const globalLimiter = rateLimit({
 app.use(globalLimiter);
 
 // 3. CORS com configuração estrita
+const configuredOrigins = (process.env.FRONTEND_URL || 'http://localhost:5173')
+  .split(',')
+  .map((o) => o.trim())
+  .filter(Boolean);
 const allowedOrigins = [
-  process.env.FRONTEND_URL || 'http://localhost:5173',
+  ...configuredOrigins,
   'http://localhost:3000',
   'http://127.0.0.1:5173',
 ];

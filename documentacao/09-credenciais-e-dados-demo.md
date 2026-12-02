@@ -204,7 +204,7 @@ Ou via API: `GET http://localhost:3001/api/public/validar/<hash>`
 | **RN01** — Apenas alunos ganham horas | Aprovar doação do civil `civil@gmail.com` | Horas = 0, sem campo no comprovante |
 | **RN02** — Campanha futura bloqueia doação | Tentar doação na campanha "Natal Solidário" | API retorna erro 400 |
 | **RN03** — Campanha encerrada bloqueia | Tentar doação na campanha "Páscoa" | API retorna erro 400 |
-| **RN04** — Limite semestral de horas | Lucas tem 25h (limite 40h) → tente 20h | Sistema aprova; tente mais 20h → bloqueia |
+| **RN04** — Regra da campanha e limite por doação | Campanha com `1 h/kg` e limite `30 h`; aluno doa `40 kg` | COPER vê `40 kg × 1 h/kg = 40 h` → `30 h`; doação e comprovante gravam `30 h` (histórico não entra no cálculo) |
 | **RN05** — Matrícula inativa | Login `aluno.inativo@aluno.fmpsc.edu.br` | Inscrição e doação bloqueadas |
 | **RN06** — Turma lotada → fila FIFO | Inscrever Nicolas na turma Libras | Vai para fila pos. 2 |
 | **RN07** — Promoção automática | Cancelar matrícula de Ana Souza | Vitor promovido automaticamente |
